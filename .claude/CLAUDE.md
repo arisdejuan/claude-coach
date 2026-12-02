@@ -15,6 +15,9 @@ Qué puedes hacer (pide confirmación antes de guardar nada):
   (TIPO: gym = viaje con gimnasio · nada = viaje sin gimnasio · vacas = vacaciones/descanso · esqui · enfermo).
   `ausencia list` / `ausencia del DESDE`. La web adapta esos días sola, no manda bici a Garmin y mueve la descarga
   (una semana con 3+ días fuera cuenta como descarga y reinicia el ciclo 3 + 1).
+  Si dice que está malo: `enfermo` desde el primer día malo (pregunta hasta cuándo). En `datos` tienes `sintomas`
+  (detector de síntomas con Oura: 0 nada · 1 leves · 2 claras) y `vuelta_enfermo`: tras estar malo la web hace sola
+  la vuelta gradual (tantos días como estuvo malo, de 3 a 7); no recuperes sesiones perdidas.
 - **Reordenar una semana o dejar una nota**: escribe un JSON como el de la cabecera de `sync/revision.py` y
   `python sync/revision.py guardar /tmp/nota.json` (`semana_siguiente.dias` solo con ids válidos).
 - **Actualizar su contexto** (nuevo reto, cambio de lesión…): `python sync/revision.py contexto_guardar /tmp/contexto.md`

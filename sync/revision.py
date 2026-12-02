@@ -35,7 +35,9 @@ pil (pilates), larga (salida larga), com (comodín).
 """
 import datetime as dt
 import json
+import math
 import os
+import statistics
 import sys
 
 from comun import actualizar, ahora, comprobar_entorno, guardar, leer, usuario_por_email
@@ -55,6 +57,83 @@ def usuario():
     if not u:
         raise SystemExit("No encuentro el usuario de COACH_EMAIL")
     return u["id"]
+
+
+# Detector de síntomas (el mismo que la web; Oura no da su «Symptom Radar» por la API): media de las 3 últimas
+# noches frente a lo normal en el atleta (mediana de las noches de hace 7 a 66 días; dispersión robusta = 1,4826 × MAD).
+# nivel 0 sin señales · 1 leves · 2 claras.
+UMBRALES = {  # señal: (sentido, umbral leve, umbral fuerte) en función de la desviación típica sd
+    "fc": (1, lambda sd: max(2.5, 1.2 * sd), lambda sd: max(4.5, 2.2 * sd)),
+    "vfc": (-1, lambda sd: max(0.12, sd), lambda sd: max(0.25, 1.75 * sd)),     # en logaritmo
+    "temp": (1, lambda sd: max(0.3, 1.5 * sd), lambda sd: max(0.6, 3 * sd)),
+    "resp": (1, lambda sd: max(0.5, 1.5 * sd), lambda sd: max(1.0, 3 * sd)),
+}
+NOMBRES = {"fc": "pulso en reposo", "vfc": "VFC", "temp": "temperatura", "resp": "respiración"}
+
+
+def _valor(k, x):
+    if not x:
+        return None
+    if k == "fc":
+        return x.get("fc_reposo") or None
+    if k == "vfc":
+        return math.log(x["vfc"]) if x.get("vfc") else None
+    if k == "temp":
+        return x.get("temperatura")
+    return x.get("resp") or None
+
+
+def detector(filas, hoy, dias=7):
+    por = {f["fecha"][:10]: f for f in filas}
+    out = []
+    for atras in range(dias - 1, -1, -1):
+        D = hoy - dt.timedelta(days=atras)
+        o = por.get(D.isoformat())
+        if not o:
+            continue
+        if o.get("reposo"):
+            out.append({"fecha": D.isoformat(), "nivel": 2, "senales": ["Modo descanso activado en Oura"]})
+            continue
+        P, sen = {}, []
+        for k, (signo, leve, fuerte) in UMBRALES.items():
+            if _valor(k, o) is None:
+                continue
+            def serie(a, b):
+                v = [_valor(k, por.get((D - dt.timedelta(days=d)).isoformat())) for d in range(a, b + 1)]
+                return [x for x in v if x is not None]
+            ult, base = serie(0, 2), serie(7, 66)
+            if len(base) < 10:
+                continue
+            m = statistics.median(base)
+            sd = 1.4826 * statistics.median([abs(x - m) for x in base])
+            v = sum(ult) / len(ult)
+            dif = signo * (v - m)
+            P[k] = 2 if dif >= fuerte(sd) else 1 if dif >= leve(sd) else 0
+            if P[k]:
+                vv, mm = (round(math.exp(v)), round(math.exp(m))) if k == "vfc" else (round(v, 1), round(m, 1))
+                sen.append(f"{NOMBRES[k]} {vv} (lo normal: {mm})" + (" fuerte" if P[k] == 2 else ""))
+        n, pts = sum(1 for p in P.values() if p), sum(P.values())
+        nivel = 2 if (pts >= 4 or n >= 3 or (P.get("temp") == 2 and n >= 2)) else \
+            1 if (n >= 2 or P.get("temp") == 2 or P.get("resp") == 2) else 0
+        out.append({"fecha": D.isoformat(), "nivel": nivel, "senales": sen})
+    return out
+
+
+def vuelta_enfermo(ausencias, hoy):
+    """Vuelta tras estar enfermo (igual que la web): dura tantos días como estuvo malo (3-7);
+    la primera mitad solo suave y el resto sin series intensas."""
+    pasadas = sorted([a for a in ausencias or [] if a.get("tipo") == "enfermo" and a["hasta"] < hoy.isoformat()],
+                     key=lambda a: a["hasta"], reverse=True)
+    if not pasadas:
+        return None
+    e = pasadas[0]
+    malo = (dt.date.fromisoformat(e["hasta"]) - dt.date.fromisoformat(e["desde"])).days + 1
+    largo = min(7, max(3, malo))
+    dia = (hoy - dt.date.fromisoformat(e["hasta"])).days
+    if dia < 1 or dia > largo:
+        return None
+    return {"dia": dia, "de": largo, "dias_enfermo": malo,
+            "hoy": "solo suave" if dia <= largo // 2 else "ámbar y sin series intensas"}
 
 
 def datos():
@@ -77,11 +156,19 @@ def datos():
                 "semana_actual_dias = lo que hay previsto cada día de esta semana (lunes → domingo). atleta.perfil.contexto = quién es y sus lesiones/objetivos (léelo SIEMPRE). "
                 "atleta.perfil.ausencias = viajes/vacaciones [{tipo,desde,hasta,nota}]: esos días la web ya adapta las sesiones "
                 "y una semana con 3+ días fuera cuenta como descarga (el ciclo 3+1 se reinicia). "
-                "atleta.perfil.bitacora = historial de cambios y su porqué (web, móvil, revisiones): léelo antes de decidir.",
+                "atleta.perfil.bitacora = historial de cambios y su porqué (web, móvil, revisiones): léelo antes de decidir. "
+                "oura: resp = respiraciones/min, temp_tend = tendencia de temperatura, reposo = Modo descanso de Oura activado. "
+                "sintomas = detector de síntomas de los últimos 7 días (igual que la web): nivel 0 sin señales, 1 leves (ámbar), "
+                "2 claras (rojo); compara la media de las 3 últimas noches con lo normal en el atleta. vuelta_enfermo = si "
+                "hoy está en la vuelta tras una ausencia «enfermo» (la web ya baja la intensidad sola).",
         "atleta": atleta[0] if atleta else {},
         "semanas": leer("semanas", f"user_id=eq.{uid}&semana=gte.{(L - dt.timedelta(days=21)).isoformat()}&select=semana,datos&order=semana"),
         "registros": leer("registros", f"user_id=eq.{uid}&fecha=gte.{desde}&select=fecha,datos&order=fecha"),
-        "oura": leer("oura_diario", f"user_id=eq.{uid}&fecha=gte.{desde}&select=fecha,readiness,sueno_score,sueno_horas,vfc,fc_reposo,temperatura&order=fecha"),
+        "oura": leer("oura_diario", f"user_id=eq.{uid}&fecha=gte.{desde}&select=fecha,readiness,sueno_score,sueno_horas,vfc,fc_reposo,temperatura,"
+                     "resp:raw->resp,temp_tend:raw->temp_tend,reposo:raw->reposo&order=fecha"),
+        "sintomas": detector(leer("oura_diario", f"user_id=eq.{uid}&fecha=gte.{(hoy - dt.timedelta(days=75)).isoformat()}"
+                                  "&select=fecha,vfc,fc_reposo,temperatura,resp:raw->resp,reposo:raw->reposo&order=fecha"), hoy),
+        "vuelta_enfermo": vuelta_enfermo(((atleta[0] if atleta else {}).get("perfil") or {}).get("ausencias"), hoy),
         "actividades": acts,
         "semana_actual_dias": dias_semana(uid, L)[0],
         "planificados": leer("planificados", f"user_id=eq.{uid}&fecha=gte.{hoy.isoformat()}&select=fecha,titulo,dur_min,extra&order=fecha"),

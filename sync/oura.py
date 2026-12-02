@@ -1,5 +1,8 @@
 """Trae de Oura los últimos días (recuperación, sueño, VFC, pulso en reposo) a Supabase.
 
+También guarda en raw las señales del detector de síntomas de la web (Oura no da su «Symptom Radar» por la API):
+raw.resp = respiraciones por minuto de la noche, raw.temp_tend = tendencia de temperatura y raw.reposo = Modo descanso.
+
 Variables: SUPABASE_URL, SUPABASE_SERVICE_KEY, OURA_CLIENT_ID, OURA_CLIENT_SECRET
 Se ejecuta en GitHub Actions varias veces al día. Funciona para todos los atletas conectados.
 """
@@ -61,6 +64,8 @@ def sincronizar(c):
         d["readiness"] = x.get("score")
         d["temperatura"] = x.get("temperature_deviation")
         d["raw"]["readiness"] = x.get("contributors")
+        if x.get("temperature_trend_deviation") is not None:
+            d["raw"]["temp_tend"] = x["temperature_trend_deviation"]
     for x in coleccion(token, "daily_sleep", inicio, fin):
         d = dia(x["day"])
         d["sueno_score"] = x.get("score")
@@ -73,6 +78,18 @@ def sincronizar(c):
             d["sueno_horas"] = round(x["total_sleep_duration"] / 3600, 2)
         d["vfc"] = x.get("average_hrv")
         d["fc_reposo"] = x.get("lowest_heart_rate")
+        if x.get("average_breath"):
+            d["raw"]["resp"] = round(x["average_breath"], 2)
+    # Modo descanso (el atleta lo activa en la app de Oura cuando está malo): marca cada día del periodo
+    try:
+        for x in coleccion(token, "rest_mode_period", inicio, fin):
+            ini = dt.date.fromisoformat(x["start_day"])
+            fin_rm = dt.date.fromisoformat(x["end_day"]) if x.get("end_day") else hoy
+            while ini <= min(fin_rm, hoy):
+                dia(ini.isoformat())["raw"]["reposo"] = True
+                ini += dt.timedelta(days=1)
+    except Exception as e:  # si el permiso no lo incluye, seguimos sin él
+        print(f"  (Modo descanso no disponible: {str(e)[:80]})")
 
     filas = []
     for d in dias.values():

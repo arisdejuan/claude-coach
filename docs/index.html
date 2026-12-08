@@ -1259,6 +1259,73 @@ function vForma(P){
     <div class="muted small" style="margin-top:8px">FTP actual: <b>${A.ftp} W</b></div>
   </div>`;
 }
+/* ---------- fuerza: máximo estimado y fecha prevista ----------
+   Máximo estimado de cada sesión = peso hecho ÷ % de la tabla de RPE (reps hechas + reps en reserva), sin probar el
+   máximo. Fecha prevista: desde tu máximo estimado, mejora mensual realista según la fase del plan (antes del bloque
+   específico del reto / bloque específico y afinado / después del reto), ajustada por cómo mejoras de verdad. */
+const LIFT={ sentadilla:{n:"Sentadilla con talones elevados", t:"Sentadilla", pierna:true},
+  pesoMuerto:{n:"Peso muerto con barra hexagonal", t:"Peso muerto", pierna:true},
+  press:{n:"Press de hombro con barra", t:"Press de hombro"},
+  banca:{n:"Press de banca", t:"Press de banca"} };
+const RTS=[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68,65.3];   // % del máximo con 1, 2, 3… reps hasta el fallo
+function pctRPE(reps, rpe){
+  const n=reps+(10-rpe); if(n<=1) return 100; if(n>=RTS.length) return RTS[RTS.length-1];
+  const k=Math.floor(n)-1, fr=n-Math.floor(n); return RTS[k]+(RTS[k+1]-RTS[k])*fr; }
+function repsDe(nombre){ for(const s of Object.values(SES)){ const e=(s.ej||[]).find(x=>x.n===nombre); if(e){ const r=parseInt(e.r); if(r>0) return r; } } return null; }
+function estimaciones(key){
+  const L=LIFT[key], reps=L&&repsDe(L.n); if(!reps) return [];
+  return Object.keys(REG).sort().flatMap(f=>{
+    const r=REG[f]; if(!r || !r.plan || r.plan[L.n]==null || f>iso(HOYD)) return [];
+    const kg=num(r.pesos&&r.pesos[L.n]) ?? num(r.plan[L.n]); if(!kg) return [];
+    const rpe=num(r.rpeEj&&r.rpeEj[L.n]) ?? num(r.feedback&&r.feedback.rpe); if(rpe==null || rpe<6 || rpe>10) return [];
+    return [{f, kg, reps, rpe, e1:kg/pctRPE(reps,rpe)*100}];
+  });
+}
+// Mejora del máximo (% al mes) con la bici como prioridad y bajando de peso
+// % al mes. RECUPERAR = por debajo de tu ficha (fuerza que ya tuviste: vuelve más rápido, «memoria muscular»)
+const RITMO={fuerza:{pierna:1, arriba:1.25}, reto:{pierna:0, arriba:1}, despues:{pierna:2, arriba:1.5}};
+const RECUPERAR={fuerza:{pierna:3, arriba:3}, reto:{pierna:1.5, arriba:2}, despues:{pierna:3, arriba:3}};
+function faseFuerza(f){
+  const r=A.reto&&A.reto.fecha, esp=(A.bloques||[]).find(b=>/espec|afin/i.test(b[0]));
+  if(r && f>r) return "despues";
+  return esp && f>=esp[1] ? "reto" : "fuerza";
+}
+function prevision(key, act, obj, ficha){
+  const L=LIFT[key], tipo=L.pierna?"pierna":"arriba", es=estimaciones(key).filter(x=>x.f>=iso(masDias(HOYD,-56)));
+  // Si hay 4+ sesiones en 4+ semanas, el ritmo se ajusta a lo que mejoras de verdad (entre la mitad y 1,5 veces)
+  let factor=1;
+  if(es.length>=4){
+    const t0=new Date(es[0].f+"T12:00:00"), xs=es.map(x=>(new Date(x.f+"T12:00:00")-t0)/864e5), ys=es.map(x=>x.e1);
+    if(xs[xs.length-1]>=28){
+      const m=a=>a.reduce((x,y)=>x+y,0)/a.length, mx=m(xs), my=m(ys);
+      const pend=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);
+      factor=Math.max(0.5, Math.min(1.5, 0.5+0.5*(pend*30/my*100)/(act<ficha?RECUPERAR:RITMO).fuerza[tipo]));
+    }
+  }
+  const reto=A.reto&&A.reto.fecha&&A.reto.fecha>iso(HOYD)?A.reto.fecha:null;
+  let v=act, llega=act>=obj?iso(HOYD):null, enReto=null;
+  for(let d=1; d<=730 && (!llega || (reto && enReto==null)); d++){
+    const f=iso(masDias(HOYD,d));
+    if(!ausenciaDe(f)) v*=1+(v<ficha?RECUPERAR:RITMO)[faseFuerza(f)][tipo]*factor/100/30.4;
+    if(!llega && v>=obj) llega=f;
+    if(f===reto) enReto=v;
+  }
+  return {llega, enReto, factor};
+}
+function gFuerza(key){
+  const L=LIFT[key], obj=num((A.objetivos||{})[key]), ficha=num((A.rm||{})[key]); if(!L || obj==null || ficha==null) return "";
+  const es=estimaciones(key), ult=es.slice(-3), m=ult.length?ult.reduce((a,b)=>b.e1>a.e1?b:a):null;
+  const act=m?m.e1:ficha, ini=(es.length?es[0].e1:ficha)-2.5;
+  const p=Math.max(0,Math.min(100,Math.round((act-ini)/(obj-ini)*100)));
+  const pr=prevision(key, act, obj, ficha);
+  const mes=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{month:"short",year:"numeric"});
+  const dia=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+  const reto=A.reto&&(A.reto.corto||A.reto.nombre);
+  return `<div class="goal"><div class="row between"><b>${L.t}</b><span class="muted small">${m?"~":""}${fmtKg(Math.round(act))} → <b style="color:var(--text)">${fmtKg(obj)}</b> kg</span></div>
+    <div class="bar"><i style="width:${Math.max(p,3)}%"></i></div>
+    <div class="small" style="margin-top:5px">${act>=obj?"🏆 <b>¡Conseguido!</b>":`📈 Previsto: <b>${pr.llega?mes(pr.llega):"más de 2 años"}</b>`}${pr.enReto&&reto&&act<obj?` · En ${esc(reto)}: ~${fmtKg(Math.round(pr.enReto))} kg`:""}</div>
+    <div class="muted small" style="margin-top:2px">${m?`Máximo estimado con ${fmtKg(m.kg)} kg × ${m.reps} a RPE ${fmtKg(m.rpe)} (${dia(m.f)})`:"Aún sin sesiones con RPE: usamos tu ficha"} · ficha: ${fmtKg(ficha)} kg${pr.factor!==1?` · ritmo ajustado a tu mejora real (×${fmtKg(Math.round(pr.factor*10)/10)})`:""}</div></div>`;
+}
 function vProgreso(){
   const g=(n,act,obj,ini,u)=>{ if(act==null||obj==null) return ""; const p=Math.max(0,Math.min(100,Math.round((act-ini)/(obj-ini)*100)));
     return `<div class="goal"><div class="row between"><b>${n}</b><span class="muted small">${fmtKg(act)} → <b style="color:var(--text)">${fmtKg(obj)}</b> ${u}</span></div><div class="bar"><i style="width:${Math.max(p,3)}%"></i></div></div>`; };
@@ -1291,10 +1358,9 @@ function vProgreso(){
     ${PROPIO() ? Object.keys(A.rm||{}).map(k=>g(esc(k)+" · máximo",num(A.rm[k]),num(O[k]),num((A.rmInicial||{})[k])??num(A.rm[k])*0.95,"kg")).join("")+g("Peso",pesoAct,A.pesoObj,(A.pesoInicial||pesoAct+1),"kg") : `
     ${g("FTP",A.ftp,O.ftp,A.ftp-10,"W")}
     ${g("Peso",pesoAct,A.pesoObj,(A.pesoInicial||pesoAct+1),"kg")}
-    ${g("Sentadilla 1RM",A.rm.sentadilla,O.sentadilla,A.rm.sentadilla-6,"kg")}
-    ${g("Peso muerto 1RM",A.rm.pesoMuerto,O.pesoMuerto,A.rm.pesoMuerto-7,"kg")}
-    ${g("Press de hombro 1RM",A.rm.press,O.press,A.rm.press-2.5,"kg")}
-    ${A.rm.banca?g("Press de banca 1RM",A.rm.banca,O.banca,num((A.rmInicial||{}).banca)??A.rm.banca-5,"kg"):""}`}
+    <h3 style="margin:16px 0 4px">🏋️ Fuerza: tu máximo y cuándo llegas</h3>
+    <p class="muted small" style="margin:0 0 10px">Máximo estimado con tus pesos, repeticiones y RPE (sin probar el máximo). La fecha prevista tiene en cuenta que la bici manda hasta ${esc((A.reto&&(A.reto.corto||A.reto.nombre))||"el reto")}.</p>
+    ${["sentadilla","pesoMuerto","press","banca"].map(gFuerza).join("")}`}
     <div class="row" style="margin-top:6px"><input id="pesoCorp" inputmode="decimal" placeholder="Tu peso de hoy (kg)" value="${esc((REG[iso(HOYD)]||{}).pesoCorporal||"")}"><button class="btn small" id="gpeso">Guardar</button></div>
   </div>
   ${A.objetivoMes?`<div class="card"><h3>🗓 Objetivo del mes</h3><p class="muted" style="margin:6px 0 0">${esc(A.objetivoMes)}</p></div>`:""}
@@ -1597,6 +1663,7 @@ function vInfo(){
     <ul>
       <li><b>Semáforo diario</b>: tu VFC (media de 7 días frente a tus 2 meses anteriores: normal = verde, algo baja = ámbar, muy baja = rojo; hasta tener 14 días de historial usa la recuperación de Oura) + piernas + tobillo + cómo fue ayer (tu feedback o Strava). Ámbar: una serie menos y −5 % de peso / −3 % de vatios. Rojo: movilidad o rodaje suave.</li>
       <li><b>Detector de síntomas</b>: cada mañana compara tus 3 últimas noches con lo normal en ti (pulso en reposo, VFC, temperatura y respiración: las mismas señales que usa el detector de síntomas de Oura, que no se puede leer desde fuera). Dos señales = ámbar y te pregunta si estás malo; señales fuertes o el modo descanso de Oura = rojo.</li>
+      <li><b>Máximo estimado y fecha prevista</b> (Progreso): cada sesión calcula tu máximo con el peso, las repeticiones y el RPE (tabla de RPE: reps hechas + reps que te quedaban). La fecha prevista sale de un ritmo realista. Mientras estás por debajo de tu ficha (fuerza que ya tuviste) subes más rápido, ~3 % al mes. Por encima: hasta el bloque específico ~1 % al mes en pierna y ~1,25 % en tren superior; en el específico y el afinado la pierna solo se mantiene (tren superior ~1 %); después del reto, ~2 % y ~1,5 %. Con 4 semanas de datos se ajusta a lo que mejoras de verdad.</li>
       <li><b>Enfermo</b>: esos días no hay plan ni bici en Garmin. La vuelta dura tantos días como estuviste malo (de 3 a 7): la primera mitad solo suave y el resto sin series intensas. Lo que te perdiste no se recupera.</li>
       <li><b>Pesos que aprenden</b>: RPE ≤7,5 → +2,5 kg la próxima vez · RPE 8-9 → mismo peso · RPE ≥9,5 → −2,5 kg. Manda el RPE del ejercicio sobre el de la sesión.</li>
       <li><b>Descarga</b>: cada 4.ª semana, −10 % de peso y una serie menos.</li>
@@ -1616,6 +1683,7 @@ function vInfo(){
       <li>🟡 <b>Tendón y tobillo</b>: isometrías y fuerza lenta y pesada para tendones; las isometrías alivian a corto plazo en algunos estudios y no en otros. <span class="muted">Rio y cols., 2015 (Br J Sports Med); Kongsgaard y cols., 2009.</span> ⚪ Volver a correr con poco cartílago: prudencia y fisio; no hay ensayos para tu caso.</li>
       <li>🟡 <b>Detectar que estás enfermando con el anillo o el reloj</b>: el pulso en reposo sube y la VFC baja, a veces antes de notar nada; la temperatura de la piel sube con la fiebre. <span class="muted">Mishra y cols., 2020 (Nat Biomed Eng); Radin y cols., 2020 (Lancet Digit Health); Smarr y cols., 2020 (Sci Rep).</span> ⚪ Los umbrales exactos del detector son prácticos.</li>
       <li>⚪ <b>Volver poco a poco tras estar malo</b>: nada de entrenar con fiebre; días suaves antes de volver a la intensidad. <span class="muted">Elliott y cols., 2020 (Br J Sports Med).</span></li>
+      <li>⚪ <b>Fecha prevista de tus máximos</b>: en gente ya entrenada la fuerza sube despacio (más aún si haces mucha resistencia y bajas de peso), pero recuperar la que ya tuviste va más rápido (memoria muscular). Los ritmos que usamos son una estimación práctica y se ajustan con tus datos.</li>
       <li>🟢 <b>Comer en la bici</b>: 60-90 g de hidratos por hora en esfuerzos de más de 2-3 h. <span class="muted">Jeukendrup, 2014 (Sports Med).</span></li>
       <li>⚪ <b>Puntos de carga, forma y fatiga</b> (modelo de Banister/Coggan): útiles para ver tendencias, pero son estimaciones, no medidas.</li>
     </ul>

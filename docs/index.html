@@ -1264,7 +1264,8 @@ function vForma(P){
    máximo. Fecha prevista: desde tu máximo estimado, mejora mensual realista según la fase del plan (antes del bloque
    específico del reto / bloque específico y afinado / después del reto), ajustada por cómo mejoras de verdad. */
 const LIFT={ sentadilla:{n:"Sentadilla con talones elevados", t:"Sentadilla", pierna:true},
-  pesoMuerto:{n:"Peso muerto con barra hexagonal", t:"Peso muerto", pierna:true},
+  pesoMuerto:{n:"Peso muerto con barra hexagonal", t:"Peso muerto", pierna:true, otros:["Peso muerto"],
+    tag:{"Peso muerto con barra hexagonal":"hexagonal", "Peso muerto":"barra normal"}},
   press:{n:"Press de hombro con barra", t:"Press de hombro"},
   banca:{n:"Press de banca", t:"Press de banca"} };
 const RTS=[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68,65.3];   // % del máximo con 1, 2, 3… reps hasta el fallo
@@ -1272,13 +1273,19 @@ function pctRPE(reps, rpe){
   const n=reps+(10-rpe); if(n<=1) return 100; if(n>=RTS.length) return RTS[RTS.length-1];
   const k=Math.floor(n)-1, fr=n-Math.floor(n); return RTS[k]+(RTS[k+1]-RTS[k])*fr; }
 function repsDe(nombre){ for(const s of Object.values(SES)){ const e=(s.ej||[]).find(x=>x.n===nombre); if(e){ const r=parseInt(e.r); if(r>0) return r; } } return null; }
+// Cuenta el ejercicio del plan y sus variantes (p. ej. peso muerto con barra normal). r.reps = repeticiones reales si no
+// fueron las del plan (una serie pesada suelta); r.notaEj = detalle que se enseña (p. ej. «sin cinturón»).
 function estimaciones(key){
-  const L=LIFT[key], reps=L&&repsDe(L.n); if(!reps) return [];
+  const L=LIFT[key]; if(!L) return [];
   return Object.keys(REG).sort().flatMap(f=>{
-    const r=REG[f]; if(!r || !r.plan || r.plan[L.n]==null || f>iso(HOYD)) return [];
-    const kg=num(r.pesos&&r.pesos[L.n]) ?? num(r.plan[L.n]); if(!kg) return [];
-    const rpe=num(r.rpeEj&&r.rpeEj[L.n]) ?? num(r.feedback&&r.feedback.rpe); if(rpe==null || rpe<6 || rpe>10) return [];
-    return [{f, kg, reps, rpe, e1:kg/pctRPE(reps,rpe)*100}];
+    const r=REG[f]; if(!r || !r.plan || f>iso(HOYD)) return [];
+    return [L.n, ...(L.otros||[])].flatMap(n=>{
+      if(r.plan[n]==null) return [];
+      const reps=num(r.reps&&r.reps[n]) ?? repsDe(n); if(!reps) return [];
+      const kg=num(r.pesos&&r.pesos[n]) ?? num(r.plan[n]); if(!kg) return [];
+      const rpe=num(r.rpeEj&&r.rpeEj[n]) ?? num(r.feedback&&r.feedback.rpe); if(rpe==null || rpe<6 || rpe>10) return [];
+      return [{f, n, kg, reps, rpe, e1:kg/pctRPE(reps,rpe)*100, nota:(r.notaEj||{})[n]||""}];
+    });
   });
 }
 // Mejora del máximo (% al mes) con la bici como prioridad y bajando de peso
@@ -1290,8 +1297,9 @@ function faseFuerza(f){
   if(r && f>r) return "despues";
   return esp && f>=esp[1] ? "reto" : "fuerza";
 }
-function prevision(key, act, obj, ficha){
-  const L=LIFT[key], tipo=L.pierna?"pierna":"arriba", es=estimaciones(key).filter(x=>x.f>=iso(masDias(HOYD,-56)));
+function prevision(key, act, obj, ficha, nombre){
+  // el ritmo real solo se mide con el mismo ejercicio (no mezcla barra hexagonal y normal)
+  const L=LIFT[key], tipo=L.pierna?"pierna":"arriba", es=estimaciones(key).filter(x=>x.f>=iso(masDias(HOYD,-56)) && (!nombre || x.n===nombre));
   // Si hay 4+ sesiones en 4+ semanas, el ritmo se ajusta a lo que mejoras de verdad (entre la mitad y 1,5 veces)
   let factor=1;
   if(es.length>=4){
@@ -1317,14 +1325,14 @@ function gFuerza(key){
   const es=estimaciones(key), ult=es.slice(-3), m=ult.length?ult.reduce((a,b)=>b.e1>a.e1?b:a):null;
   const act=m?m.e1:ficha, ini=(es.length?es[0].e1:ficha)-2.5;
   const p=Math.max(0,Math.min(100,Math.round((act-ini)/(obj-ini)*100)));
-  const pr=prevision(key, act, obj, ficha);
+  const pr=prevision(key, act, obj, ficha, m&&m.n);
   const mes=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{month:"short",year:"numeric"});
   const dia=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"});
   const reto=A.reto&&(A.reto.corto||A.reto.nombre);
   return `<div class="goal"><div class="row between"><b>${L.t}</b><span class="muted small">${m?"~":""}${fmtKg(Math.round(act))} → <b style="color:var(--text)">${fmtKg(obj)}</b> kg</span></div>
     <div class="bar"><i style="width:${Math.max(p,3)}%"></i></div>
     <div class="small" style="margin-top:5px">${act>=obj?"🏆 <b>¡Conseguido!</b>":`📈 Previsto: <b>${pr.llega?mes(pr.llega):"más de 2 años"}</b>`}${pr.enReto&&reto&&act<obj?` · En ${esc(reto)}: ~${fmtKg(Math.round(pr.enReto))} kg`:""}</div>
-    <div class="muted small" style="margin-top:2px">${m?`Máximo estimado con ${fmtKg(m.kg)} kg × ${m.reps} a RPE ${fmtKg(m.rpe)} (${dia(m.f)})`:"Aún sin sesiones con RPE: usamos tu ficha"} · ficha: ${fmtKg(ficha)} kg${pr.factor!==1?` · ritmo ajustado a tu mejora real (×${fmtKg(Math.round(pr.factor*10)/10)})`:""}</div></div>`;
+    <div class="muted small" style="margin-top:2px">${m?`Máximo estimado con ${fmtKg(m.kg)} kg × ${m.reps} a RPE ${fmtKg(m.rpe)}${L.tag&&L.tag[m.n]?", "+L.tag[m.n]:""}${m.nota?", "+esc(m.nota):""} (${dia(m.f)})`:"Aún sin sesiones con RPE: usamos tu ficha"} · ficha: ${fmtKg(ficha)} kg${pr.factor!==1?` · ritmo ajustado a tu mejora real (×${fmtKg(Math.round(pr.factor*10)/10)})`:""}</div></div>`;
 }
 function vProgreso(){
   const g=(n,act,obj,ini,u)=>{ if(act==null||obj==null) return ""; const p=Math.max(0,Math.min(100,Math.round((act-ini)/(obj-ini)*100)));

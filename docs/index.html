@@ -195,39 +195,57 @@ nav button.on{color:var(--accent)}
 .explica summary{color:var(--accent2);cursor:pointer;font-weight:600}
 .explica p{margin:8px 0}
 /* Tu Crasher (muñeco de la semana) */
-.crasher{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;overflow:hidden;
-  background:radial-gradient(120% 90% at 0% 0%, color-mix(in srgb,var(--crc) 20%, transparent), transparent 62%), var(--card);
-  border-color:color-mix(in srgb,var(--crc) 45%, var(--line))}
-.cr-av{width:118px;height:118px;border-radius:18px;overflow:hidden;
-  background:radial-gradient(circle at 50% 42%, color-mix(in srgb,var(--crc) 32%, #10141b), #0b0e13 78%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crc) 40%, transparent), 0 6px 18px -8px var(--crc)}
-.cr-svg{width:100%;height:100%;display:block}
-.cr-eti{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--crc)}
-.cr-nv{font-size:14px;margin:3px 0 5px;color:var(--muted)} .cr-nv b{color:var(--text)}
-.cr-frase{font-size:13.5px;line-height:1.35}
-.cr-xp{height:7px;border-radius:99px;background:var(--card2);margin:9px 0 3px;overflow:hidden}
+.crasher{padding:0;overflow:hidden;border-color:color-mix(in srgb,var(--crc) 45%, var(--line));
+  box-shadow:0 10px 30px -18px var(--crc)}
+.cr-stage{position:relative;line-height:0;background:#0b0e13}
+.cr-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(transparent,var(--card));pointer-events:none}
+.cr-svg{width:100%;height:auto;display:block}
+.cr-tag{position:absolute;top:9px;z-index:1;line-height:1.2;font-size:11.5px;padding:4px 9px;border-radius:99px;color:#fff;
+  background:rgba(10,12,16,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14)}
+.cr-tag.nv{left:9px} .cr-tag.est{right:9px;font-weight:800;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--crc) 70%, #fff);border-color:color-mix(in srgb,var(--crc) 55%, transparent)}
+.cr-in{padding:2px 14px 12px}
+.cr-frase{font-size:14.5px;line-height:1.4;font-weight:600}
+.cr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:7px;margin-top:10px}
+.cr-stat{background:var(--card2);border-radius:12px;padding:7px 9px;line-height:1.25}
+.cr-stat span{display:block;font-size:11px;color:var(--muted)} .cr-stat b{font-size:14px}
+.cr-stat i{display:block;height:5px;border-radius:99px;background:#0e1116;margin-top:5px;overflow:hidden}
+.cr-stat i u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3dd6c6,#3ecf72)}
+.cr-stat.mala i u{background:linear-gradient(90deg,#f4b740,#ff5a5a)}
+.cr-xp{height:7px;border-radius:99px;background:var(--card2);margin:11px 0 4px;overflow:hidden}
 .cr-xp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--crc),color-mix(in srgb,var(--crc) 40%, #fff))}
 .cr-sig{font-size:11.5px;color:var(--muted)}
 .cr-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .cr-chips span{font-size:11.5px;background:var(--card2);border-radius:99px;padding:3px 8px}
-.cr-info{grid-column:1/-1} .cr-info summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.cr-info{margin-top:10px} .cr-info summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .cr-niveles{display:grid;gap:4px;margin-top:6px}
 .cr-niveles div{font-size:12.5px;padding:6px 9px;border-radius:9px;background:var(--card2);color:var(--muted)}
 .cr-niveles div b{color:var(--text);margin-right:4px} .cr-niveles div span{display:block;font-size:11.5px;opacity:.85}
 .cr-niveles div.on{box-shadow:inset 0 0 0 1.5px var(--crc);color:var(--text)} .cr-niveles div.ok{opacity:.7}
 .cr-svg *{transform-box:view-box}
-.cr-cuerpo{animation:crFlota 3.2s ease-in-out infinite} @keyframes crFlota{50%{transform:translateY(-2px)}}
-.cr-rayo{animation:crRayo 1.7s infinite} .cr-rayo.r2{animation-delay:.55s} .cr-rayo.r3{animation-delay:1.1s}
-@keyframes crRayo{0%,58%,100%{opacity:1} 68%{opacity:.1} 78%{opacity:1} 86%{opacity:.35}}
+.cr-resp{transform-box:fill-box!important;transform-origin:50% 100%;animation:crResp 3.6s ease-in-out infinite} @keyframes crResp{50%{transform:scale(1.012,1.022)}}
+.cr-tripa{transform-box:fill-box!important;transform-origin:50% 20%;animation:crGel 3.6s ease-in-out infinite} .tripa .cr-tripa{animation:crGel2 1.5s ease-in-out infinite}
+@keyframes crGel{50%{transform:scale(1.025,1.03)}} @keyframes crGel2{0%,100%{transform:none} 20%{transform:scale(1.05,.95)} 40%{transform:scale(.97,1.04)} 60%{transform:scale(1.02,.99)}}
+.cr-capa{transform-box:fill-box!important;transform-origin:50% 0;animation:crCapa 3s ease-in-out infinite} @keyframes crCapa{50%{transform:skewX(-3deg) scaleX(1.03)}}
+.cr-pulso{transform-box:fill-box!important;transform-origin:50% 50%;animation:crPulso 1.8s ease-in-out infinite} @keyframes crPulso{50%{opacity:.6;transform:scale(1.06)}}
+.cr-chispa{animation:crRayo 1.1s infinite} .cr-flash{animation:crRayo 2.3s infinite} .cr-flash.f2{animation-delay:1.1s}
+@keyframes crRayo{0%,58%,100%{opacity:.9} 64%{opacity:.05} 72%{opacity:.9} 80%{opacity:.25}}
+.cr-neon{animation:crNeon 5s infinite} @keyframes crNeon{0%,90%,100%{opacity:1} 92%{opacity:.3} 94%{opacity:1} 96%{opacity:.5}}
+.cr-brillo{transform-box:fill-box!important;transform-origin:50% 50%;animation:crBrillo 2.2s ease-in-out infinite} @keyframes crBrillo{0%,100%{opacity:.2;transform:scale(.5)} 50%{opacity:1;transform:scale(1.15)}}
+.cr-cae{animation:crCae 2.6s linear infinite} @keyframes crCae{from{transform:translateY(0) rotate(0)} to{transform:translateY(196px) rotate(320deg)}}
+.cr-cae rect{transform-box:fill-box;transform-origin:50% 50%}
 .cr-vapor{animation:crVapor 2.4s ease-in-out infinite} @keyframes crVapor{0%{opacity:0;transform:translateY(3px)} 50%{opacity:1} 100%{opacity:0;transform:translateY(-4px)}}
-.cr-conf{animation:crConf 2.6s ease-in-out infinite} @keyframes crConf{50%{transform:translateY(6px);opacity:.55}}
 .cr-ecg{stroke-dasharray:90 160;animation:crEcg 2.2s linear infinite} @keyframes crEcg{from{stroke-dashoffset:250} to{stroke-dashoffset:0}}
 .cr-bat{animation:crParpadeo 1.3s steps(2) infinite} @keyframes crParpadeo{50%{opacity:.3}}
-.cr-nivelbat{transform-origin:65px 20px;animation:crCarga 2.6s ease-in-out infinite} @keyframes crCarga{0%{transform:scaleX(.15)} 100%{transform:scaleX(1)}}
+.cr-nivelbat{transform-box:fill-box!important;transform-origin:0 50%;animation:crCarga 2.6s ease-in-out infinite} @keyframes crCarga{0%{transform:scaleX(.12)} 100%{transform:scaleX(1)}}
 .cr-z{animation:crZ 2.6s ease-in-out infinite} .cr-z.z2{animation-delay:.9s} @keyframes crZ{0%{opacity:0;transform:translate(0,4px)} 50%{opacity:1} 100%{opacity:0;transform:translate(6px,-6px)}}
-.cr-nieve{animation:crNieve 3s linear infinite} @keyframes crNieve{from{transform:translateY(-6px);opacity:0} 30%{opacity:1} to{transform:translateY(34px);opacity:0}}
-.cr-mece{transform-origin:80px 60px;animation:crMece 4s ease-in-out infinite} @keyframes crMece{50%{transform:rotate(2.5deg)}}
-.cr-aura{transform-origin:80px 88px;animation:crAura 3s ease-in-out infinite} @keyframes crAura{50%{opacity:.55;transform:scale(1.05)}}
+.cr-nieve{animation:crNieve 3.4s linear infinite} @keyframes crNieve{from{transform:translateY(-10px);opacity:0} 15%{opacity:1} to{transform:translateY(160px);opacity:.2}}
+.cr-lluvia{animation:crLluvia .9s linear infinite} @keyframes crLluvia{from{transform:translate(0,0);opacity:0} 20%{opacity:1} to{transform:translate(-8px,60px);opacity:0}}
+.cr-avion{animation:crAvion 9s linear infinite} @keyframes crAvion{from{transform:translate(-50px,20px)} to{transform:translate(330px,-12px)}}
+.cr-ola{animation:crOla 3.5s ease-in-out infinite} @keyframes crOla{50%{transform:translateX(-8px)}}
+.cr-tv{animation:crTv 2.8s infinite} @keyframes crTv{0%,100%{opacity:1} 30%{opacity:.7} 34%{opacity:1} 60%{opacity:.85}}
+.cr-hamaca{transform-origin:150px 60px;animation:crMece 4.4s ease-in-out infinite} @keyframes crMece{50%{transform:rotate(1.6deg)}}
+.cr-aura{transform-origin:150px 100px;animation:crAura 3s ease-in-out infinite} @keyframes crAura{50%{opacity:.55;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.crasher *{animation:none!important}}
 .pill.nuevo{background:#3dd6c622;color:var(--accent2);font-size:11px;padding:2px 7px;vertical-align:2px}
 </style>
@@ -1137,12 +1155,13 @@ const CR_NIV=[["Escudero","Aprendiendo a sujetar el martillo"],["Guerrero","Barb
 const CR_UMB=[0,0.2,0.4,0.6,0.8,1];
 const CR={
   hospital:{t:"Modo hospital", ico:"🏥", c:"#5aa8ff", f:["Aquí no se entrena: se cura. El martillo puede esperar.","Sopa, mantita y cero vatios. Un día de reposo no cuesta nada; una recaída, semanas."]},
-  convaleciente:{t:"Volviendo con calma", ico:"🧣", c:"#3dd6c6", f:["Bufanda, té y vuelta suave: el martillo pesa más estos días.","Primero volumen tranquilo; los rayos vuelven solos."]},
+  convaleciente:{t:"Volviendo con calma", ico:"🧣", c:"#3dd6c6", f:["Manta, té y vuelta suave: el martillo pesa más estos días.","Primero volumen tranquilo; los rayos vuelven solos."]},
   viaje:{t:"De viaje", ico:"🧳", c:"#5aa8ff", f:["Maleta lista: el plan viaja contigo, en versión hotel.","Fuera de casa también se suma. Lo justo, sin heroicidades."]},
   vacas:{t:"Vacaciones", ico:"🏖", c:"#f4b740", f:["Hasta los dioses nórdicos descansan.","Desconectar también construye forma. Crema solar y a disfrutar."]},
   esqui:{t:"Modo esquí", ico:"⛷", c:"#9fd3ff", f:["Rodillas contentas y tobillo con cariño. ¡A por la primera bajada!","Calienta tobillo y cadera antes del primer telesilla."]},
   agotado:{t:"Batería baja", ico:"🪫", c:"#ff5a5a", f:["Batería al 12 %. Hoy toca enchufarse al sofá.","El cuerpo pide pausa: hoy suave y mañana más fuerte."]},
   record:{t:"¡Nuevo máximo!", ico:"👑", c:"#f4c542", f:["{lift}: ~{kg} kg estimados. El rack pide clemencia.","{lift} en ~{kg} kg. Se celebra… con la siguiente sesión."]},
+  tripa:{t:"Modo croissant", ico:"🍩", c:"#ff8a5c", f:["{h} de {p} sesiones en 10 días: la tripa ha tomado el mando. Una sesión y empieza a encoger.","El donut no levanta pesas. Cumple la próxima sesión y vuelve la tableta."]},
   descarga:{t:"Modo recarga", ico:"🔋", c:"#3ecf72", f:["Semana de descarga: el músculo crece en la hamaca.","Menos volumen, más asimilación. Recargando el martillo."]},
   ambar:{t:"A medio gas", ico:"☕", c:"#f4b740", f:["Café, técnica limpia y a casa. Hoy no se buscan récords.","Día de hacer lo justo y hacerlo bien."]},
   thor:{t:"Modo Thor", ico:"⚡", c:"#b388ff", f:["Hoy levantas el martillo. Rayos sí, locuras no: cumple el plan.","Cuerpo a tope: que tiemble el rack (a RPE 8)."]},
@@ -1170,179 +1189,373 @@ function crProgreso(){
   const nv=Math.min(5, 1+CR_UMB.slice(1,5).filter(u=>xp>=u).length);
   return {fz, bc, plan, hechas, xp, nv, mejoras};
 }
-function crEstado(P){
+// Físico del muñeco (0-1): m = músculo (fuerza hacia tus objetivos) · g = tripa (sesiones de fuerza y bici sin hacer en los
+// últimos 10 días; los 3 últimos pesan más) · p = piernas (bici hecha de la prevista en 4 semanas)
+function crFisico(P){
+  const ini=PROPIO()?(A.plan.inicio||""):(A.bloques[0][1]), cl=x=>Math.max(0,Math.min(1,x)); let w=0, wh=0, plan=0, hechas=0;
+  for(let k=1;k<=10;k++){ const D=masDias(HOYD,-k), f=iso(D); if(f<ini) break; if(vueltaEnfermo(f)) continue;   // la vuelta tras estar malo no cuenta
+    const peso=k<=3?1.6:k<=7?1:.6;
+    sesionesFecha(D).filter(x=>!x.opcional&&!x.comodin&&(x.tipo==="fuerza"||x.tipo==="bici"))
+      .forEach(x=>{ plan++; w+=peso; if(hechaSes(f,x)){ hechas++; wh+=peso; } }); }
+  const r=w?(wh+1.2)/(w+1.5):null;   // con pocas sesiones, la cuenta parte de un 80 % (no castiga un solo fallo)
+  return { m:P.fz!=null?cl(.12+.88*P.fz):(P.nv-1)/4, g:r==null?.2:cl((.9-r)/.6), p:P.bc!=null?cl(.15+.85*P.bc):.5, r, plan, hechas };
+}
+function crEstado(P,F){
   const f=iso(HOYD), au=ausenciaDe(f), st=sintomas(HOYD), sem=semaforo(HOY);
   if((au&&au.tipo==="enfermo") || (st&&st.nivel===2)) return "hospital";
   if(vueltaEnfermo(f) || (st&&st.nivel===1)) return "convaleciente";
   if(au) return au.tipo==="vacas"?"vacas" : au.tipo==="esqui"?"esqui" : "viaje";
   if(sem.nivel>=2) return "agotado";
   if(P.mejoras.some(m=>m.record)) return "record";
+  if(F.r!=null && F.plan>=3 && F.r<.5) return "tripa";
   if(bloqueDe(LUNES).descarga) return "descarga";
   if(sem.nivel===1) return "ambar";
   const c=(REG[f]||{}).checkin||{}, hv=vfcEstado(HOYD), o=OURA[f];
   return (hv&&hv.z>=0) || (o&&o.readiness>=85) || c.piernas>=4 ? "thor" : "normal";
 }
-/* Dibujo (SVG propio). est = estado · nv = nivel 1-5: barba y cinturón (2), casco con cuernos (3), capa (4), aura dorada (5) */
-function crSVG(est, nv, u){
-  const S="#f3c7a1", S2="#d9a27c", J="#ff6a3d", P="#2b3442", B="#7a4a2a", K="#1d232c", T="#3dd6c6";
-  const sw=21+nv*2.2, aw=8+nv*.9, cx=80, cy=55;
-  const pt=a=>a.map(p=>p.join(",")).join(" ");
-  const brazo=(a)=>{ const [s,e]=a, m=[s[0]+(e[0]-s[0])*.35, s[1]+(e[1]-s[1])*.35], h=a[a.length-1];
-    return `<polyline points="${pt(a)}" fill="none" stroke="${S}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="${s[0]}" y1="${s[1]}" x2="${m[0]}" y2="${m[1]}" stroke="${J}" stroke-width="${aw+2}" stroke-linecap="round"/>
-      <circle cx="${h[0]}" cy="${h[1]}" r="${aw/2+1.6}" fill="${S}"/>`; };
+/* Dibujo (SVG propio, escena 300×180). est = estado del día · F = físico {m músculo, g tripa, p piernas} de 0 a 1 ·
+   nv = nivel 1-5 (barba que crece 2+, cinturón 2, casco 3, capa 4, aura 5) · u = prefijo único para los ids */
+function crSVG(est, F, nv, u){
+  const s=(t,...v)=>t.reduce((a,b,i)=>a+(i?(typeof v[i-1]==="number"?+v[i-1].toFixed(1):v[i-1]):"")+b,"");
+  const pump=est==="thor"||est==="record"?1:0, g=F.g, p=F.p, m=Math.min(1,F.m+.12*pump);
+  const O="#5b2f1c", S="#f1bf97", SD="#d38e66", SL="#ffe2c8", HB="#8a4f2a", HB2="#4a2612", K="#1c232e", K2="#2e3848",
+    J="#ff6a3d", T="#3dd6c6", G="#f4c542", W="#f4f6fa", R=`fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const sh=27+10*m+3*g, nk=6.5+2.5*m+1.5*g, ww=16+3*m+13*g, lc=8.5+2*p+2.5*g, lw=7.5+3.2*p+1.5*g;
+  const def=Math.max(0,1-g*1.7), bg=Math.max(0,(g-.12)/.88), HY=-126, HR=18.5+1.4*g;
+  const l1=18+2*m, l2=17+m, ua=8.5+5*m+2*g, fa=7+3*m+1.5*g;
+  const espejo=x=>x+`<g transform="scale(-1 1)">${x}</g>`;
+  // ---- piezas del cuerpo ----
+  const tubo=(a,w)=>{ const d="M"+a.map(q=>q.map(n=>+n.toFixed(1)).join(" ")).join(" L"), o=w*.13;
+    return s`<path d="${d}" stroke="${O}" stroke-width="${w+2.4}" ${R}/><path d="${d}" stroke="${SD}" stroke-width="${w}" ${R}/><path d="${d}" transform="translate(${-o} ${-o})" stroke="${S}" stroke-width="${w*.7}" ${R}/><path d="${d}" transform="translate(${-o*2.4} ${-o*2.4})" stroke="${SL}" stroke-width="${w*.18}" opacity=".7" ${R}/>`; };
+  const ik=(S0,H,sg)=>{ const dx=H[0]-S0[0], dy=H[1]-S0[1], d=Math.hypot(dx,dy)||1, k=Math.min(d,l1+l2-.5), ux=dx/d, uy=dy/d;
+    const a=(l1*l1-l2*l2+k*k)/(2*k), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+    return [S0,[S0[0]+ux*a-sg*uy*h, S0[1]+uy*a+sg*ux*h],[S0[0]+ux*k, S0[1]+uy*k]]; };
+  const puno=H=>s`<circle cx="${H[0]}" cy="${H[1]}" r="${4.4+1.3*m}" fill="url(#${u}mu)" stroke="${O}" stroke-width="1.1"/><path d="M${H[0]-2.4} ${H[1]-.6} q2.4 1.6 4.8 0" stroke="${SD}" stroke-width=".9" ${R}/>`;
+  const brazo=([S0,E,H],tat)=>{
+    const dx=E[0]-S0[0], dy=E[1]-S0[1], L=Math.hypot(dx,dy)||1, fx=H[0]-E[0], fy=H[1]-E[1], fl=Math.hypot(fx,fy)||1;
+    let nx=-dy/L, ny=dx/L; const c=(nx*fx+ny*fy)/fl;
+    if(Math.abs(c)<.3){ if(nx*Math.sign(S0[0])<0){ nx=-nx; ny=-ny; } } else if(c<0){ nx=-nx; ny=-ny; }
+    const bx=S0[0]+dx*.52+nx*ua*.2, by=S0[1]+dy*.52+ny*ua*.2, ang=Math.atan2(dy,dx)*57.3, dr=ua*.5+2+1.6*m, sx=Math.sign(S0[0])||1;
+    const px=-fy/fl, py=fx/fl;
+    const vena=pump&&m>.45?s`<path d="M${E[0]+fx*.18+px*1.3} ${E[1]+fy*.18+py*1.3} Q${E[0]+fx*.5-px*1.8} ${E[1]+fy*.5-py*1.8} ${E[0]+fx*.8+px*.6} ${E[1]+fy*.8+py*.6}" stroke="#c17852" stroke-width=".9" ${R} opacity=".85"/>`:"";
+    return tubo([E,H],fa)+vena+tubo([S0,E],ua)
+      +s`<ellipse cx="${bx}" cy="${by}" rx="${L*.34}" ry="${ua*.3+2.2*m+1.2*pump}" transform="rotate(${ang} ${bx} ${by})" fill="url(#${u}mu)" stroke="${O}" stroke-width="1.1"/>`
+      +(pump&&m>.55?s`<path d="M${bx-ux(dx,L)*3} ${by-ux(dy,L)*3} q${nx*2} ${ny*2} ${ux(dx,L)*5} ${ux(dy,L)*5}" stroke="#c17852" stroke-width=".8" ${R} opacity=".7"/>`:"")
+      +s`<circle cx="${S0[0]+sx*1.2}" cy="${S0[1]+.8}" r="${dr}" fill="url(#${u}mu)" stroke="${O}" stroke-width="1.2"/>`
+      +(tat?s`<path transform="translate(${S0[0]+sx*1.2} ${S0[1]+1.4}) scale(${dr/9})" d="M1.2 -6 L-3.6 1 L0 1 L-1.6 6.2 L3.6 -1.2 L0 -1.2 L1.8 -6Z" fill="${J}" stroke="#7a2a12" stroke-width=".9"/>`:""); };
+  const ux=(d,L)=>d/L;
+  const torso=s`<path d="M${-nk} -103 Q${-sh*.55} ${-101-3*m} ${-sh+3} -95 L${-sh+2.5} -86 Q${-sh+1-3*g} -70 ${-ww} -56 L${ww} -56 Q${sh-1+3*g} -70 ${sh-2.5} -86 L${sh-3} -95 Q${sh*.55} ${-101-3*m} ${nk} -103Z" fill="url(#${u}to)" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const cuelloP=s`<path d="M${-nk} -96 V-111 H${nk} V-96Z" fill="${S}" stroke="${O}" stroke-width="1.2"/><path d="M${-nk+1} -108 Q0 -104 ${nk-1} -108" stroke="${SD}" stroke-width="2.4" ${R} opacity=".7"/>`;
+  const pecho=espejo(s`<path d="M-.8 -96 Q${-sh*.5} -100 ${-(sh-6)} -92 Q${-(sh-3)} ${-84+3*g} ${-sh*.62} ${-79+6*g} Q${-sh*.3} ${-76+6*g} -.8 ${-80+5*g}Z" fill="url(#${u}mu)" opacity=".95"/>
+    <path d="M${-(sh-4.5)} -86.5 Q${-sh*.6} ${-76+7*g} -.8 ${-80+5*g}" stroke="${SD}" stroke-width="${1.3+1.3*m}" ${R} opacity="${.5+.45*m}"/>`
+    +(def>.02?s`<g opacity="${def}">${[0,1,2].map(r=>s`<rect x="${-(9.4+1.4*m-r*.9)}" y="${-77.6+r*7.1}" width="${8.2+1.4*m-r*.9}" height="6.1" rx="2.7" fill="${SL}" fill-opacity=".3" stroke="${SD}" stroke-width="1.15"/>`).join("")}
+      <path d="M${-(ww-1.5)} -69 Q${-ww*.5} -61 -3.5 -56.6" stroke="${SD}" stroke-width="1.2" ${R} opacity="${.35+.6*m}"/>
+      ${m>.3?[0,1,2].map(r=>s`<path d="M${-(sh-5.2)} ${-84.5+r*4.2} l3.4 1.7" stroke="${SD}" stroke-width="1.05" ${R}/>`).join(""):""}</g>`:""))
+    +(def>.02?s`<path d="M0 -79 V-57.6" stroke="${SD}" stroke-width="1.1" opacity="${def*.8}"/>`:"");
+  const tirD=s`M-6.5 -57.5 Q${-sh*.44-4*g} -80 ${-(nk+2.2)} -102.5 M6.5 -57.5 Q${sh*.44+4*g} -80 ${nk+2.2} -102.5`;
+  const tirantes=`<path d="${tirD}" stroke="${K}" stroke-width="3.8" ${R}/><path d="${tirD}" stroke="${J}" stroke-width="1.1" ${R}/>`;
+  const cinturon=nv>=2?s`<path d="M${-ww-1.5} -62 L${ww+1.5} -62 L${ww+1} -53.5 L${-ww-1} -53.5Z" fill="url(#${u}ci)" stroke="${O}" stroke-width="1.1"/><path d="M${-ww} -59.8 H${ww} M${-ww} -55.8 H${ww}" stroke="#d9a066" stroke-width=".7" stroke-dasharray="1.6 1.4" opacity=".7"/><rect x="-5" y="-63" width="10" height="10.6" rx="1.8" fill="none" stroke="${G}" stroke-width="2.1"/><path d="M0 -61.5 V-55" stroke="${G}" stroke-width="1.6"/>`:"";
+  const tripa=bg>0?s`<g class="cr-tripa">${espejo(s`<ellipse cx="${-(ww-1.5)}" cy="-57.5" rx="${2.2+4.2*bg}" ry="${2.2+2.8*bg}" fill="${S}" stroke="${O}" stroke-width="1.1"/>`)}
+    <ellipse cx="0" cy="${-64+3*bg}" rx="${9+17*bg}" ry="${7.5+11.5*bg}" fill="url(#${u}be)" stroke="${O}" stroke-width="1.3"/>
+    <path d="M${-5-7*bg} ${-69+bg} q${5+7*bg} -3.6 ${10+14*bg} -.4" stroke="${SL}" stroke-width="${1.4+1.2*bg}" ${R} opacity=".75"/>
+    <ellipse cx="0" cy="${-61+6*bg}" rx="1.3" ry="${1.8+.9*bg}" fill="${SD}" stroke="${O}" stroke-width=".6"/></g>`:"";
+  const culD=s`M${-ww-1} -58 L${ww+1} -58 C${ww+3} -48 ${lc+lw+2} -42 ${lc+lw} -31 L${lc-lw+1} -31 Q${lc-lw} -39 0 -40 Q${-(lc-lw)} -39 ${-(lc-lw+1)} -31 L${-(lc+lw)} -31 C${-(lc+lw+2)} -42 ${-(ww+3)} -48 ${-ww-1} -58Z`;
+  const culotte=est==="vacas" ? `<path d="${culD}" fill="url(#${u}fl)" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`
+    : `<path d="${culD}" fill="url(#${u}cu)" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`
+      +espejo(s`<path d="M${-(lc+lw-.8)} -33 C${-(lc+lw+1.2)} -42 ${-(ww+2)} -49 ${-ww} -57.5" stroke="${J}" stroke-width="2.4" ${R}/><path d="M${-(lc+lw)+1} -33.2 L${-(lc-lw+1.5)} -33.2" stroke="#3a4658" stroke-width="3" ${R}/><ellipse cx="${-lc}" cy="-43" rx="${lw*.45}" ry="5" fill="#fff" opacity=".07"/>`)
+      +s`<path d="M${-lc-1} -48 l-2.6 4.6 h2.4 l-1.4 4 l4.4 -6 h-2.4 l1.6 -2.6z" fill="${W}" opacity=".9"/>`;
+  const piernas=espejo(s`<path d="M${-(lc+lw-1)} -32 L${-(lc-lw+2)} -32 Q${-(lc-lw+1.5)} -22 ${-lc+3} -12.5 L${-lc-3.6} -12.5 Q${-(lc+lw+2.5+1.6*p)} -22 ${-(lc+lw-1)} -32Z" fill="url(#${u}to)" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M${-(lc+lw-1.6)} -27 Q${-(lc+lw+.6)} -21 ${-lc-2.2} -15.5" stroke="${SD}" stroke-width="1.1" ${R} opacity="${.3+.5*p}"/>
+    <rect x="${-lc-4.4}" y="-14.5" width="8.6" height="8" rx="2" fill="${W}" stroke="${O}" stroke-width=".9"/><path d="M${-lc-4} -11.8 h7.8" stroke="${T}" stroke-width="1.7"/>
+    <path d="M${-lc-6.2} -2.6 Q${-lc-6.6} -8.6 ${-lc-1} -8.6 L${-lc+2.4} -8.6 Q${-lc+7.6} -7.8 ${-lc+7.8} -2.6Z" fill="${W}" stroke="${O}" stroke-width="1"/>
+    <rect x="${-lc-6.8}" y="-3" width="15" height="3" rx="1.4" fill="${K}"/><path d="M${-lc-4.4} -5.8 l7.6 -1.1" stroke="${J}" stroke-width="1.5" ${R}/><circle cx="${-lc+.6}" cy="-5.3" r="1.25" fill="${J}"/>`);
+  const capa=nv>=4?s`<g class="cr-capa"><path d="M${-sh+5} -98 Q0 -106 ${sh-5} -98 L${sh+15} -20 Q${sh*.55} -11 ${sh*.25} -17 Q0 -9 ${-sh*.25} -17 Q${-sh*.55} -11 ${-sh-15} -20Z" fill="url(#${u}cp)" stroke="#4e0c19" stroke-width="1.2"/>
+    <path d="M${-sh+7} -88 Q${-sh-3} -56 ${-sh-10} -22 M${sh-7} -88 Q${sh+3} -56 ${sh+10} -22 M0 -96 V-12" stroke="#6d1526" stroke-width="1.5" ${R} opacity=".6"/></g>`:"";
+  const broches=nv>=4?espejo(s`<circle cx="${-(nk+5)}" cy="-99.5" r="2.9" fill="${G}" stroke="#a87b0f" stroke-width="1"/>`):"";
+  // ---- cabeza ----
   const ojos={
-    feliz:(x,y)=>`<circle cx="${x-7}" cy="${y+1}" r="2.6" fill="${K}"/><circle cx="${x+7}" cy="${y+1}" r="2.6" fill="${K}"/><circle cx="${x-6.2}" cy="${y}" r=".9" fill="#fff"/><circle cx="${x+7.8}" cy="${y}" r=".9" fill="#fff"/>`,
-    decidido:(x,y)=>ojos.feliz(x,y)+`<path d="M${x-12} ${y-6} L${x-3} ${y-3} M${x+12} ${y-6} L${x+3} ${y-3}" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/>`,
-    cansado:(x,y)=>`<path d="M${x-10} ${y+1} q3 2.6 6 0 M${x+4} ${y+1} q3 2.6 6 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${x-10} ${y-4} l6 1 M${x+10} ${y-4} l-6 1" stroke="${B}" stroke-width="2" stroke-linecap="round"/>`,
-    gafas:(x,y)=>`<rect x="${x-15}" y="${y-3}" width="12" height="8" rx="3" fill="${K}"/><rect x="${x+3}" y="${y-3}" width="12" height="8" rx="3" fill="${K}"/><path d="M${x-3} ${y} h6" stroke="${K}" stroke-width="2"/><path d="M${x-13} ${y-1} l4 0" stroke="#fff" stroke-width="1.2" opacity=".6"/>`,
-    gafasSki:(x,y)=>`<path d="M${x-19} ${y-1} h38" stroke="${K}" stroke-width="4"/><rect x="${x-14}" y="${y-5}" width="28" height="11" rx="5" fill="url(#${u}sk)" stroke="${K}" stroke-width="1.5"/>`
+    feliz:`<ellipse cx="-7" cy="1" rx="2.4" ry="3" fill="${K}"/><ellipse cx="7" cy="1" rx="2.4" ry="3" fill="${K}"/><circle cx="-6.1" cy="-.3" r="1" fill="#fff"/><circle cx="7.9" cy="-.3" r="1" fill="#fff"/>`,
+    cansado:`<path d="M-10 1.6 q3 2.6 6 0 M4 1.6 q3 2.6 6 0" stroke="${K}" stroke-width="2" ${R}/><path d="M-9.6 5 q2.8 1.4 5.6 0 M4 5 q2.8 1.4 5.6 0" stroke="${SD}" stroke-width="1.1" ${R}/>`,
+    orgullo:`<path d="M-10 2.4 q3 -4.4 6 0 M4 2.4 q3 -4.4 6 0" stroke="${K}" stroke-width="2.2" ${R}/>`,
+    culpable:`<ellipse cx="-5.4" cy="1.4" rx="2.3" ry="2.9" fill="${K}"/><ellipse cx="8.6" cy="1.4" rx="2.3" ry="2.9" fill="${K}"/><circle cx="-4.6" cy=".2" r=".9" fill="#fff"/><circle cx="9.4" cy=".2" r=".9" fill="#fff"/>`,
+    gafas:`<path d="M-17 -.6 h34" stroke="${K}" stroke-width="1.6"/><rect x="-15.5" y="-3.4" width="13" height="9" rx="3.6" fill="url(#${u}gf)" stroke="${K}" stroke-width="1.4"/><rect x="2.5" y="-3.4" width="13" height="9" rx="3.6" fill="url(#${u}gf)" stroke="${K}" stroke-width="1.4"/><path d="M-13 -1 l4 0 M5 -1 l4 0" stroke="#fff" stroke-width="1.2" opacity=".7" ${R}/>`,
+    ski:`<path d="M${-HR-1} -1 H${HR+1}" stroke="${J}" stroke-width="4.2"/><rect x="-15" y="-6" width="30" height="12" rx="5.5" fill="url(#${u}sk)" stroke="${K}" stroke-width="1.6"/><path d="M-11 -3 l7 0" stroke="#fff" stroke-width="1.4" opacity=".75" ${R}/>`
   };
+  ojos.decidido=ojos.feliz;
+  const cejas={
+    feliz:`<path d="M-10.5 -5.6 q3.6 -2.2 7 -.8 M10.5 -5.6 q-3.6 -2.2 -7 -.8" stroke="${HB2}" stroke-width="2.3" ${R}/>`,
+    decidido:`<path d="M-11 -7.6 L-3.4 -4 M11 -7.6 L3.4 -4" stroke="${HB2}" stroke-width="2.8" ${R}/>`,
+    culpable:`<path d="M-10 -4.4 q3 -1 6.2 -3.4 M10 -4.4 q-3 -1 -6.2 -3.4" stroke="${HB2}" stroke-width="2.2" ${R}/>`,
+    cansado:`<path d="M-10.4 -4 l6.4 .9 M10.4 -4 l-6.4 .9" stroke="${HB2}" stroke-width="2" ${R}/>`
+  };
+  cejas.orgullo=cejas.feliz;
   const bocas={
-    sonrisa:(x,y)=>`<path d="M${x-7} ${y+9} Q${x} ${y+15} ${x+7} ${y+9}" stroke="${nv>=2?"#f3e3d3":K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-    grande:(x,y)=>`<path d="M${x-8} ${y+8} Q${x} ${y+18} ${x+8} ${y+8} Z" fill="#fff" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`,
-    plana:(x,y)=>`<path d="M${x-5} ${y+11} q5 -2 10 0" stroke="${nv>=2?"#f3e3d3":K}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    sonrisa:`<path d="M-6 9.6 Q0 14.6 6 9.6" stroke="#3a170b" stroke-width="2" ${R}/>`,
+    grande:`<path d="M-7.2 8.6 Q0 19 7.2 8.6Z" fill="#4a1a0e" stroke="#3a170b" stroke-width="1" stroke-linejoin="round"/><path d="M-5.8 9.2 H5.8 Q5.4 11.4 0 11.6 Q-5.4 11.4 -5.8 9.2Z" fill="#fff"/><ellipse cx="0" cy="14.6" rx="3.4" ry="1.9" fill="#ff7b7b"/>`,
+    dientes:`<path d="M-7.6 8.4 Q0 16.6 7.6 8.4Z" fill="#fff" stroke="#3a170b" stroke-width="1.3" stroke-linejoin="round"/><path d="M-6.4 10.3 Q0 12.2 6.4 10.3 M-2.6 9 V13.3 M2.6 9 V13.3" stroke="#c9b9ad" stroke-width=".8" fill="none"/>`,
+    plana:`<path d="M-4.6 11.2 q4.6 -1.6 9.2 0" stroke="#3a170b" stroke-width="2" ${R}/>`,
+    mueca:`<path d="M-6 11 q3 -2.4 6 0 q3 2.4 6 0" stroke="#3a170b" stroke-width="2" ${R}/><circle cx="-8" cy="13" r=".9" fill="#c98a4b"/><circle cx="7.6" cy="14.4" r=".8" fill="#c98a4b"/><circle cx="3" cy="15.6" r=".7" fill="#c98a4b"/>`,
+    termometro:`<path d="M-3 10.6 q3 1.4 6 0" stroke="#3a170b" stroke-width="1.8" ${R}/><g transform="rotate(-16 2 11)"><rect x="2" y="9.6" width="17" height="3" rx="1.5" fill="#eef4fb" stroke="#9fb0c4" stroke-width=".7"/><circle cx="18.6" cy="11.1" r="2.3" fill="#ff5a5a"/></g>`
   };
-  const cabeza=(x,y,o,b,extra="",casco=nv>=3)=>`<g>
-    <circle cx="${x-18.5}" cy="${y+2}" r="4" fill="${S2}"/><circle cx="${x+18.5}" cy="${y+2}" r="4" fill="${S2}"/>
-    <circle cx="${x}" cy="${y}" r="19" fill="${S}"/>
-    ${nv>=2?`<path d="M${x-18} ${y+3} Q${x-16} ${y+27} ${x} ${y+29} Q${x+16} ${y+27} ${x+18} ${y+3} Q${x+11} ${y+13} ${x} ${y+12} Q${x-11} ${y+13} ${x-18} ${y+3}Z" fill="${B}"/>`:""}
-    ${!casco?`<path d="M${x-19} ${y-1} Q${x-18} ${y-22} ${x} ${y-21} Q${x+18} ${y-22} ${x+19} ${y-1} Q${x+9} ${y-12} ${x-3} ${y-10} Q${x-13} ${y-9} ${x-19} ${y-1}Z" fill="${B}"/>`:""}
-    ${ojos[o](x,y)}${bocas[b](x,y)}
-    ${casco?`<path d="M${x-17} ${y-12} Q${x-33} ${y-15} ${x-33} ${y-34} Q${x-25} ${y-21} ${x-14} ${y-19}Z M${x+17} ${y-12} Q${x+33} ${y-15} ${x+33} ${y-34} Q${x+25} ${y-21} ${x+14} ${y-19}Z" fill="#efe3c8" stroke="#c9b48a" stroke-width="1"/>
-      <path d="M${x-21} ${y-2} Q${x-21} ${y-26} ${x} ${y-26} Q${x+21} ${y-26} ${x+21} ${y-2}Z" fill="url(#${u}st)"/>
-      <rect x="${x-21.5}" y="${y-5}" width="43" height="6" rx="2" fill="#8b97a8"/><rect x="${x-2}" y="${y-4}" width="4" height="12" rx="2" fill="#8b97a8"/>
-      <circle cx="${x-14}" cy="${y-2}" r="1.2" fill="#e6ebf2"/><circle cx="${x+14}" cy="${y-2}" r="1.2" fill="#e6ebf2"/>`:""}
-    ${extra}</g>`;
-  const martillo=(x,y,rot=0,s=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    <rect x="-3" y="-4" width="6" height="34" rx="2.5" fill="#6b4126"/><path d="M-3 4 l6 3 M-3 10 l6 3 M-3 16 l6 3 M-3 22 l6 3" stroke="#4a2c18" stroke-width="1.4"/>
-    <rect x="-19" y="-24" width="38" height="21" rx="3.5" fill="url(#${u}st)" stroke="#6f7b8c" stroke-width="1.2"/>
-    <path d="M-13 -21 v15 M13 -21 v15 M0 -19 l4 5.5 l-4 5.5 l-4 -5.5z" stroke="#7f8a9b" stroke-width="1.4" fill="none"/>
-    <circle cx="0" cy="33" r="3.2" fill="#6b4126"/></g>`;
-  const rayo=(x,y,s=1,cl="cr-rayo")=>`<path class="${cl}" transform="translate(${x} ${y}) scale(${s})" d="M0 0 L-7 13 L-1 13 L-6 26 L9 8 L2 8 L7 0Z" fill="#ffe066" stroke="#fff6c2" stroke-width=".8"/>`;
-  const taza=(x,y,c="#fff",l="#c77d45")=>`<g><path class="cr-vapor" d="M${x-3} ${y-14} q-3 -4 0 -8 M${x+3} ${y-14} q3 -4 0 -8" stroke="#ffffffaa" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <rect x="${x-7}" y="${y-11}" width="14" height="14" rx="3" fill="${c}"/><path d="M${x+7} ${y-7} q6 0 6 4 q0 4 -6 4" stroke="${c}" stroke-width="2.4" fill="none"/><rect x="${x-5.5}" y="${y-9.5}" width="11" height="3" rx="1.5" fill="${l}"/></g>`;
-  // cuerpo de pie
-  const L=[cx-sw+5,89], R=[cx+sw-5,89];
-  const pose={
-    abajo:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+7,105],[R[0]+5,119]]],
-    thor:[[L,[L[0]-11,103],[L[0]+3,113]],[R,[R[0]+13,76],[R[0]+15,57]]],
-    arriba:[[L,[L[0]-13,72],[L[0]-17,51]],[R,[R[0]+13,72],[R[0]+17,51]]],
-    taza:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+7,107],[R[0]-9,103]]],
-    maleta:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+7,106],[R[0]+9,121]]],
-    apoyo:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+11,100],[114,101]]]
+  const bl=[0,0,6,10,14,17][nv];
+  const barba=nv>=2?s`<path d="M${-HR+1} -1 C${-HR+1} ${9+bl*.45} -9 ${HR+bl-3} 0 ${HR+bl} C9 ${HR+bl-3} ${HR-1} ${9+bl*.45} ${HR-1} -1 C${HR-3.5} 6.5 7 7.5 0 7 C-7 7.5 ${-HR+3.5} 6.5 ${-HR+1} -1Z" fill="url(#${u}pe)" stroke="${HB2}" stroke-width="1"/>
+    <path d="M-9 ${12+bl*.3} q1 ${4+bl*.3} 3 ${6+bl*.4} M-3 ${14+bl*.4} q.6 ${4+bl*.3} 2 ${6+bl*.5} M9 ${12+bl*.3} q-1 ${4+bl*.3} -3 ${6+bl*.4} M3 ${14+bl*.4} q-.6 ${4+bl*.3} -2 ${6+bl*.5}" stroke="${HB2}" stroke-width="1" ${R} opacity=".55"/>
+    ${nv>=4?s`<rect x="-3.4" y="${HR+bl-8}" width="6.8" height="3.2" rx="1.2" fill="${G}" stroke="#a87b0f" stroke-width=".7"/>`:""}
+    <ellipse cx="0" cy="11.3" rx="6.4" ry="3.8" fill="${S}"/>
+    <path d="M-9.4 8.6 Q-4.6 4.4 0 7.1 Q4.6 4.4 9.4 8.6 Q4.4 10.6 0 9.4 Q-4.4 10.6 -9.4 8.6Z" fill="${HB2}"/>`:"";
+  const pelo=s`<path d="M${-HR-.8} 2 Q${-HR-2.4} ${-HR-3} 0 ${-HR-3.6} Q${HR+2.4} ${-HR-3} ${HR+.8} 2 Q${HR-1.6} -8 ${HR-6} -10.6 Q5 -7.4 -1 -12.8 Q-6 -7.6 ${-HR+6} -9.6 Q${-HR+1.2} -7.6 ${-HR-.8} 2Z" fill="url(#${u}pe)" stroke="${HB2}" stroke-width="1"/><path d="M-8 ${-HR+1} q6 -4 13 -2" stroke="#c7875a" stroke-width="1.6" ${R} opacity=".6"/>`;
+  const cuerno=s`<path d="M${-HR+.5} -13.5 C${-HR-12} -15 ${-HR-16.5} -30 ${-HR-11.5} -43 C${-HR-8.5} -32 ${-HR-.5} -26.5 ${-HR+5.5} -22.5Z" fill="url(#${u}hn)" stroke="#9a8357" stroke-width="1"/><path d="M${-HR-6.6} -24.4 l3.4 -2.4 M${-HR-9.8} -32.4 l3.4 -.4" stroke="#9a8357" stroke-width="1.5" ${R}/>`;
+  const casco=espejo(cuerno)+s`<path d="M${-HR-2.2} -7 Q${-HR-2.2} ${-HR-12} 0 ${-HR-12} Q${HR+2.2} ${-HR-12} ${HR+2.2} -7Z" fill="url(#${u}ac)" stroke="#3a4554" stroke-width="1.2"/>
+    <path d="M0 ${-HR-11.5} V-11" stroke="#dfe6ef" stroke-width="2.4" ${R}/><path d="M${-HR+4} ${-HR-3} Q-8 ${-HR-10} 1 ${-HR-10.6}" stroke="#fff" stroke-width="2" ${R} opacity=".45"/>
+    <rect x="${-HR-3.2}" y="-13.4" width="${2*HR+6.4}" height="6.4" rx="2.2" fill="#8592a4" stroke="#3a4554" stroke-width="1.1"/>
+    ${[-.72,-.36,.36,.72].map(k=>s`<circle cx="${k*HR}" cy="-10.2" r="1.15" fill="#e8edf3"/>`).join("")}
+    <path d="M-2.1 -7.2 H2.1 V6.4 Q0 8.6 -2.1 6.4Z" fill="#8592a4" stroke="#3a4554" stroke-width="1"/>`;
+  const gorro=s`<path d="M${-HR-1} -3 Q${-HR} ${-HR-9} 0 ${-HR-9.5} Q${HR} ${-HR-9} ${HR+1} -3Z" fill="${J}" stroke="#8a2f12" stroke-width="1.1"/><path d="M-8 ${-HR-6} v6 M0 ${-HR-8} v7 M8 ${-HR-6} v6" stroke="#e0552c" stroke-width="2"/><rect x="${-HR-2}" y="-9" width="${2*HR+4}" height="6.6" rx="2.6" fill="${T}" stroke="#1e7f76" stroke-width="1"/><circle cx="0" cy="${-HR-11}" r="4.6" fill="${W}" stroke="#c9d2de" stroke-width="1"/>`;
+  const cabeza=(o,b,{ca=nv>=3, extra="", go=""}={})=>s`<g>
+    ${espejo(s`<ellipse cx="${-HR+.4}" cy="3" rx="4" ry="5.2" fill="${S}" stroke="${O}" stroke-width="1.1"/><path d="M${-HR+.6} 1.4 q-1.6 1.6 0 3.4" stroke="${SD}" stroke-width="1" ${R}/>`)}
+    <circle r="${HR}" fill="url(#${u}fa)" stroke="${O}" stroke-width="1.3"/>
+    ${g>.45&&nv<2?s`<path d="M-8.5 ${HR-2.2} Q0 ${HR+2.4+3*g} 8.5 ${HR-2.2}" fill="${S}" stroke="${O}" stroke-width="1"/>`:""}
+    ${espejo(`<ellipse cx="-11.4" cy="7.4" rx="3.6" ry="2.3" fill="#ff8f7a" opacity="${est==="hospital"?.65:.25}"/>`)}
+    ${barba}
+    <ellipse cx="0" cy="4.6" rx="2.7" ry="2.2" fill="${SD}"/><circle cx="-.8" cy="3.8" r=".8" fill="${SL}" opacity=".8"/>
+    ${ojos[o]}${cejas[o]||""}${bocas[b]}
+    ${go||(ca?casco:pelo)}${extra}</g>`;
+  // ---- objetos ----
+  const martillo=(x,y,rot=0,k=1,glow=false)=>s`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">
+    ${glow?s`<ellipse cx="0" cy="-30" rx="36" ry="30" fill="url(#${u}el)" class="cr-pulso"/>`:""}
+    <rect x="-3.3" y="-20" width="6.6" height="29" rx="2.6" fill="#6e4127" stroke="${O}" stroke-width="1"/>
+    <path d="M-3.3 -15 l6.6 2.6 M-3.3 -9 l6.6 2.6 M-3.3 -3 l6.6 2.6 M-3.3 3 l6.6 2.6" stroke="#3e2213" stroke-width="1.3"/>
+    <circle cx="0" cy="10.5" r="3.4" fill="#9a6a40" stroke="${O}" stroke-width="1"/><path d="M0 13.6 q-4.4 6 1 9.6 q3 -2.6 -1 -9.6" stroke="#3e2213" stroke-width="1.2" fill="none"/>
+    <rect x="-24" y="-42" width="48" height="23" rx="3.6" fill="url(#${u}ac)" stroke="#36414f" stroke-width="1.3"/>
+    <path d="M-24 -36 H24 M-24 -25 H24" stroke="#69778a" stroke-width="1.1"/>
+    <path d="M-11 -36.6 l5 6 l-5 6 M11 -36.6 l-5 6 l5 6" stroke="#4e5a6b" stroke-width="1.3" fill="none" stroke-linejoin="round"/><circle cx="0" cy="-30.6" r="2.4" fill="none" stroke="#4e5a6b" stroke-width="1.2"/>
+    <path d="M-21 -39.4 H-4" stroke="#fff" stroke-width="1.8" opacity=".55" ${R}/>
+    ${glow?`<g class="cr-chispa"><path d="M-31 -46 l5 4 l-3 2 l6 5" stroke="#f1e9ff" stroke-width="1.5" ${R}/><path d="M30 -48 l-4 5 l3 1 l-5 6" stroke="#f1e9ff" stroke-width="1.5" ${R}/><path d="M-30 -14 l6 -2 l-1 4 l6 -1" stroke="#f1e9ff" stroke-width="1.5" ${R}/><path d="M29 -12 l-6 -1 l2 4 l-6 0" stroke="#f1e9ff" stroke-width="1.5" ${R}/></g>`:""}</g>`;
+  const taza=(x,y,c="#fff",l="#7a4a2a")=>s`<g transform="translate(${x} ${y})"><path class="cr-vapor" d="M-3 -16 q-3 -4 0 -8 M3 -16 q3 -4 0 -8" stroke="#ffffffb0" stroke-width="1.6" ${R}/>
+    <path d="M6.6 -8 q6.4 0 6.4 4.4 q0 4.4 -6.4 4.4" stroke="${c}" stroke-width="2.6" fill="none"/><path d="M-7.4 -12 H7.4 V1 Q7.4 4.6 3.8 4.6 H-3.8 Q-7.4 4.6 -7.4 1Z" fill="${c}" stroke="#3a4554" stroke-width="1"/>
+    <ellipse cx="0" cy="-11.4" rx="6.4" ry="1.6" fill="${l}"/><path d="M-4.4 -6 v7" stroke="#fff" stroke-width="1.4" opacity=".5" ${R}/></g>`;
+  const coctel=(x,y)=>s`<g transform="translate(${x} ${y})"><path d="M2 -13 l7 -12" stroke="#fff" stroke-width="1.5"/><path d="M3 -21 q7 -9 14 1z" fill="#3ecf72" stroke="#239a52" stroke-width=".9"/>
+    <path d="M-9 -13 H9 L1 -4 V4 L5 5.6 H-5 L-1 4 V-4Z" fill="#ffffffd0" stroke="#9fb0c4" stroke-width=".8"/><path d="M-7 -11.5 H7 L1 -5.2 H-1Z" fill="${J}"/><circle cx="-6" cy="-13" r="2.4" fill="#ffd36e" stroke="#c99a1c" stroke-width=".7"/></g>`;
+  const donut=(x,y)=>s`<g transform="translate(${x} ${y}) rotate(-20)"><circle r="7.8" fill="#d9a05b" stroke="${O}" stroke-width="1"/><path d="M-7.2 -1.6 Q-7.6 -7.6 0 -7.8 Q7.6 -7.6 7.2 -1.6 Q6 1.8 4.4 .6 Q3 3.4 1 1.4 Q-1.6 3.8 -3 1.2 Q-5.4 2.8 -7.2 -1.6Z" fill="#ff7eb6"/>
+    ${[[-4,-4.8,"#fff"],[2.6,-5.6,"#ffd36e"],[4.8,-2.2,T],[-1.4,-6.6,"#5aa8ff"],[-5.6,-1.6,"#ffd36e"]].map(([a,b,c],i)=>s`<rect x="${a}" y="${b}" width="2.2" height=".9" rx=".45" fill="${c}" transform="rotate(${i*47} ${a} ${b})"/>`).join("")}
+    <circle r="2.6" fill="#b8793e" stroke="${O}" stroke-width=".8"/></g>`;
+  const maleta=(x,y)=>s`<g transform="translate(${x} 0)"><path d="M-4 ${y} V-34 M4 ${y} V-34" stroke="#9aa6b6" stroke-width="1.8"/><rect x="-6" y="${y-2}" width="12" height="4" rx="2" fill="${K}"/>
+    <rect x="-15" y="-35" width="30" height="31" rx="5" fill="#5aa8ff" stroke="#1f4f8a" stroke-width="1.2"/><path d="M-8 -35 V-4 M8 -35 V-4" stroke="#3f86d6" stroke-width="1.4"/>
+    <circle cx="-.5" cy="-25" r="4.6" fill="#ffd36e" stroke="#c99a1c" stroke-width=".8"/><rect x="-12" y="-17" width="10" height="7" rx="1.6" fill="${J}" transform="rotate(-8 -7 -13.5)"/><text x="1" y="-9.5" font-size="5.6" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">AMS</text>
+    <circle cx="-9" cy="-2" r="2.4" fill="${K}"/><circle cx="9" cy="-2" r="2.4" fill="${K}"/></g>`;
+  const baston=(H,sx)=>s`<path d="M${H[0]} ${H[1]-4} L${H[0]+sx*12} -2" stroke="#c9d2de" stroke-width="1.9" ${R}/><ellipse cx="${H[0]+sx*11.2}" cy="-7" rx="3.6" ry="1.3" fill="none" stroke="${K}" stroke-width="1.1"/>`;
+  const esquis=s`<g transform="rotate(-18 0 -70)"><rect x="-3.6" y="-158" width="7.2" height="150" rx="3.6" fill="${J}" stroke="#8a2f12" stroke-width="1"/><path d="M0 -150 v140" stroke="#fff" stroke-width="1" opacity=".5"/></g><g transform="rotate(18 0 -70)"><rect x="-3.6" y="-158" width="7.2" height="150" rx="3.6" fill="${T}" stroke="#1e7f76" stroke-width="1"/><path d="M0 -150 v140" stroke="#fff" stroke-width="1" opacity=".5"/></g>`;
+  const corona=s`<g transform="translate(0 ${nv>=3?-HR-12:-HR-4})"><path d="M-14 0 L-11 -14 L-5 -6 L0 -17 L5 -6 L11 -14 L14 0Z" fill="url(#${u}or)" stroke="#a87b0f" stroke-width="1.1" stroke-linejoin="round"/><rect x="-14.5" y="-2" width="29" height="4.4" rx="1.6" fill="#e0a92a" stroke="#a87b0f" stroke-width="1"/><circle cx="0" cy=".2" r="1.6" fill="#ff5a5a"/><circle cx="-8" cy=".2" r="1.2" fill="${T}"/><circle cx="8" cy=".2" r="1.2" fill="${T}"/><circle cx="0" cy="-17" r="1.8" fill="#ff5a5a"/></g>`;
+  const manta=s`<path d="M${-nk-2} -104 Q${-sh-8} -102 ${-sh-10} -84 L${-sh-12} -44 Q${-sh} -40 -12 -46 L-11 -84 Q-6 -92 0 -93 Q6 -92 11 -84 L12 -46 Q${sh} -40 ${sh+12} -44 L${sh+10} -84 Q${sh+8} -102 ${nk+2} -104Z" fill="url(#${u}mt)" stroke="#1d4f57" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M${-sh-9} -70 Q${-sh*.5-6} -66 -11 -68 M${sh+9} -70 Q${sh*.5+6} -66 11 -68 M${-sh-10} -56 Q${-sh*.5-6} -52 -11.5 -55 M${sh+10} -56 Q${sh*.5+6} -52 11.5 -55 M${-sh-6} -92 L${-sh-11} -46 M${sh+6} -92 L${sh+11} -46" stroke="#ffd36e" stroke-width="1.3" opacity=".5" ${R}/>`;
+  const bufanda=s`<path d="M${-nk-4} -104 Q0 -97 ${nk+4} -104 L${nk+5} -97 Q0 -89 ${-nk-5} -97Z" fill="#ff5a5a" stroke="#9e2a2a" stroke-width="1"/><path d="M${nk-2} -97 l4 20 l-7 1.4 l-2 -20Z" fill="#e84848" stroke="#9e2a2a" stroke-width="1"/><path d="M${-nk} -101 v5 M-2 -99 v5 M${nk-3} -100.5 v5 M${nk-1} -80 l6 -1" stroke="#fff" stroke-width="1.8"/>`;
+  const cojD=s`M${-nk-5} -111 Q${-nk-7} -99 0 -98 Q${nk+7} -99 ${nk+5} -111`;
+  const cojin=`<path d="${cojD}" stroke="#1e8f86" stroke-width="9" ${R}/><path d="${cojD}" stroke="${T}" stroke-width="7" ${R}/><path d="${cojD}" stroke="#a8f3eb" stroke-width="1.8" ${R} opacity=".6" transform="translate(-1 -1.6)"/>`;
+  // ---- de pie ----
+  const SLp=[-(sh-3),-91], SRp=[sh-3,-91], ld=sh+2+3*g;
+  const POSE={
+    relax:()=>[ik(SLp,[-ld,-56],1), ik(SRp,[ld,-56],-1)],
+    flex:()=>[ik(SLp,[-(sh+11),-120],-1), ik(SRp,[sh+11,-120],1)],
+    thor:()=>[ik(SLp,[-(ww+4),-62],1), ik(SRp,[sh+12,-124],1)],
+    taza:()=>[ik(SLp,[-ld,-56],1), ik(SRp,[12,-77],-1)],
+    coctel:()=>[ik(SLp,[-(ww+4),-62],1), ik(SRp,[13,-80],-1)],
+    manta:()=>[ik(SLp,[-7,-77],1), ik(SRp,[7,-77],-1)],
+    viaje:()=>[ik(SLp,[-(sh+7),-58],1), ik(SRp,[sh+9,-125],1)],
+    ski:()=>[ik(SLp,[-(sh+11),-64],1), ik(SRp,[sh+11,-64],-1)],
+    apoyo:()=>[ik(SLp,[-(ww+4),-62],1), ik(SRp,[sh+20,-62],-1)],
+    donut:()=>[ik(SLp,[-10,-66],1), ik(SRp,[sh+6,-114],1)]
   };
-  const dePie=(p,o,b,{detras="",delante="",cabezaExtra="",cuello=""}={})=>`
-    ${nv>=4?`<path d="M${cx-sw+2} 86 Q${cx} 78 ${cx+sw-2} 86 L${cx+sw+12} 140 Q${cx} 147 ${cx-sw-12} 140Z" fill="#a3263a"/><path d="M${cx-sw-6} 120 L${cx-sw-12} 140" stroke="#7d1a2b" stroke-width="2"/>`:""}
-    ${detras}
-    <ellipse cx="${cx}" cy="151" rx="${sw+10}" ry="4.5" fill="#000" opacity=".28"/>
-    <rect x="${cx-11}" y="128" width="9" height="18" rx="4" fill="${S}"/><rect x="${cx+2}" y="128" width="9" height="18" rx="4" fill="${S}"/>
-    <path d="M${cx-15} 150 q0 -7 8 -6 l5 0 q2 6 -1 6Z M${cx+15} 150 q0 -7 -8 -6 l-5 0 q-2 6 1 6Z" fill="${T}"/>
-    <path d="M${cx-sw+6} 118 L${cx+sw-6} 118 L${cx+sw-8} 132 L${cx+2} 132 L${cx} 127 L${cx-2} 132 L${cx-sw+8} 132Z" fill="${P}"/>
-    <rect x="${cx-5}" y="70" width="10" height="12" rx="3" fill="${S2}"/>
-    <path d="M${cx-sw} 86 Q${cx} 77 ${cx+sw} 86 L${cx+sw-6} 121 Q${cx} 126 ${cx-sw+6} 121Z" fill="${J}"/>
-    <path d="M${cx-sw+2} 97 Q${cx} 101 ${cx+sw-2} 97" stroke="${T}" stroke-width="3" fill="none"/>
-    <path d="M${cx-3} 103 l-4 8 h4 l-2 7 l7 -10 h-4 l2 -5z" fill="#fff" opacity=".9"/>
-    ${nv>=2?`<rect x="${cx-sw+6}" y="113" width="${2*(sw-6)}" height="8" rx="2" fill="#5a3a22"/><rect x="${cx-4}" y="112.5" width="8" height="9" rx="1.5" fill="none" stroke="#f4c542" stroke-width="2"/>`:""}
-    ${cuello}
-    ${pose[p].map(brazo).join("")}
-    ${cabeza(cx,cy,o,b,cabezaExtra)}
-    ${delante}`;
-  const corona=`<path d="M${cx-14} ${cy-(nv>=3?30:21)} l4 -13 l6 8 l4 -11 l4 11 l6 -8 l4 13Z" fill="#f4c542" stroke="#c99a1c" stroke-width="1"/><circle cx="${cx}" cy="${cy-(nv>=3?40:31)}" r="1.8" fill="#ff5a5a"/>`;
-  const confeti=[[22,30,"#ff6a3d"],[136,26,"#3dd6c6"],[30,70,"#f4c542"],[132,66,"#b388ff"],[18,110,"#3ecf72"],[142,104,"#ff6a3d"],[48,18,"#5aa8ff"],[112,14,"#f4c542"]]
-    .map(([x,y,c],i)=>`<g class="cr-conf" style="animation-delay:${i*.18}s"><rect x="${x}" y="${y}" width="5" height="9" rx="1.5" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/></g>`).join("");
-  const bufanda=`<path d="M${cx-23} 79 Q${cx} 90 ${cx+23} 79 L${cx+24} 88 Q${cx} 100 ${cx-24} 88Z" fill="#ff5a5a"/><path d="M${cx+10} 90 l5 22 l-8 1.5 l-3 -22Z" fill="#e84848"/><path d="M${cx-16} 84 v8 M${cx-6} 87 v8 M${cx+4} 87 v8 M${cx+14} 84 v8 M${cx+7} 104 l8 -1" stroke="#fff" stroke-width="2.2"/>`;
-  let fondo="", escena="";
-  if(est==="thor"){
-    fondo=`<circle cx="80" cy="70" r="62" fill="url(#${u}gl)"/>`;
-    escena=dePie("thor","decidido","grande",{delante:`${martillo(R[0]+15,57,12,1.05)}${rayo(R[0]+28,8,1,"cr-rayo")}${rayo(R[0]-6,4,.75,"cr-rayo r2")}${rayo(30,40,.7,"cr-rayo r3")}`});
+  const dePie=(pose,o,b,{x=150,y=168,k=.92,detras="",mano=()=>"",delante=()=>"",cab={},abrigo="",cuello=""}={})=>{
+    const [AL,AR]=POSE[pose](), H={L:AL[2],R:AR[2]};
+    return s`<g transform="translate(${x} ${y}) scale(${k})"><g class="cr-resp">
+      <ellipse cx="0" cy="-.5" rx="${ww+22}" ry="5" fill="#000" opacity=".35"/>
+      ${capa}${detras}${piernas}${cuelloP}${culotte}${torso}${pecho}${est!=="vacas"?tirantes:""}${cinturon}${tripa}${broches}
+      ${brazo(AL,true)}${brazo(AR,false)}${abrigo}${mano(H)}${puno(H.L)}${puno(H.R)}${cuello}
+      <g transform="translate(0 ${HY})">${cabeza(o,b,cab)}</g>${delante(H)}</g></g>`; };
+  // ---- tumbado (cabeza de frente, cuerpo de perfil: se ve la tripa) ----
+  const tumbado=({o="cansado",b="plana",cab={},mano=()=>""}={})=>{
+    const ty=-7-24*bg, hb=[50,Math.min(-5,ty*.42)], eb=[35,7];
+    const tor=s`<path d="M14 14 L14 -2 Q24 ${-11-4*m} 35 -6 C41 ${-6-20*bg} 58 ${ty} 67 -1 L67 14Z" fill="url(#${u}to)" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+      ${def>.05?s`<path d="M39 -5.4 q3 -2.4 6 0 M46 -5.4 q3 -2.4 6 0 M53 -5 q3 -2.2 6 0" stroke="${SD}" stroke-width="1.1" ${R} opacity="${def}"/>`:""}
+      ${bg>0?s`<path d="M44 ${-7-14*bg} Q52 ${ty-1.4} 60 ${-6-16*bg}" stroke="${SL}" stroke-width="1.8" ${R} opacity=".7"/>`:""}
+      <path d="M23 ${-8.6-3*m} Q30 -6 34 -4" stroke="${SD}" stroke-width="1.2" ${R} opacity=".6"/>`;
+    const cul=s`<path d="M64 -3 L94 -1 L94 14 L64 14Z" fill="url(#${u}cu)" stroke="${O}" stroke-width="1.2"/><path d="M66 3 L93 4" stroke="${J}" stroke-width="2.2" ${R}/>`;
+    const pier=s`<path d="M93 1 L111 2.6 L111 12.6 L93 13Z" fill="${S}" stroke="${O}" stroke-width="1.1"/><path d="M96 9 q6 2.6 12 1" stroke="${SD}" stroke-width="1" ${R}/>
+      <rect x="110" y="1.6" width="7" height="11.6" rx="2" fill="${W}" stroke="${O}" stroke-width=".9"/>
+      <path d="M116.4 -2 Q123 -2.6 123 3.6 V13.4 H116.4Z" fill="${W}" stroke="${O}" stroke-width="1"/><rect x="122" y="-2" width="3" height="16" rx="1.3" fill="${K}"/>`;
+    return { atras: tubo([[22,0],[10,-11],[-4,-13]],ua*.92)+tor+cul+pier,
+      cabeza: s`<g transform="rotate(-6)">${cabeza(o,b,cab)}</g>`,
+      brazo: tubo([eb,hb],fa)+tubo([[22,2],eb],ua*.95)+s`<circle cx="22" cy="1.5" r="${ua*.5+1.6}" fill="url(#${u}mu)" stroke="${O}" stroke-width="1.1"/>`+mano(hb)+puno(hb), ty, hb };
+  };
+  // ---- decorado ----
+  const nube=(x,y,k,c1,c2)=>s`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="26" ry="11" fill="${c1}"/><circle cx="-10" cy="-6" r="10" fill="${c1}"/><circle cx="6" cy="-9" r="12" fill="${c1}"/><circle cx="18" cy="-3" r="8" fill="${c1}"/><path d="M-18 -8 q6 -8 14 -4 M2 -17 q8 -4 14 2" stroke="${c2}" stroke-width="2" ${R} opacity=".7"/></g>`;
+  const palmera=(x,y,dir=1,h=90)=>s`<g transform="translate(${x} ${y}) scale(${dir} 1)"><path d="M0 0 Q6 ${-h*.5} 14 ${-h}" stroke="#6e4527" stroke-width="7" ${R}/><path d="M0 0 Q6 ${-h*.5} 14 ${-h}" stroke="#a06a3c" stroke-width="3" stroke-dasharray="2.5 4" ${R}/>
+    ${[[-38,-8],[-24,-30],[8,-34],[34,-14],[30,10],[-30,12]].map(([a,b])=>s`<path d="M14 ${-h} q${a*.5} ${b*.5-10} ${a} ${b}" stroke="#2f9e5a" stroke-width="5.5" ${R}/><path d="M14 ${-h} q${a*.5} ${b*.5-10} ${a} ${b}" stroke="#55c47c" stroke-width="1.4" ${R} opacity=".7"/>`).join("")}
+    <circle cx="11" cy="${-h+5}" r="3.6" fill="#6b4126"/><circle cx="17" cy="${-h+6}" r="3.4" fill="#5a3620"/></g>`;
+  const pino=(x,y,k)=>s`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-2.5" y="-8" width="5" height="10" fill="#5a3a22"/><path d="M0 -60 L-16 -30 H-8 L-20 -8 H20 L8 -30 H16Z" fill="#1f5a44"/><path d="M0 -60 L-7 -46 L0 -48 L7 -46Z M-8 -30 L-13 -23 L-3 -27Z M8 -30 L13 -23 L3 -27Z" fill="#fff" opacity=".85"/></g>`;
+  const bateria=(x,y,c,lleno,cl)=>s`<g class="${cl}" transform="translate(${x} ${y})"><rect x="-17" y="-8" width="34" height="16" rx="3.4" fill="#0b0e13aa" stroke="${c}" stroke-width="2.4"/><rect x="17" y="-3" width="3.5" height="6" rx="1" fill="${c}"/><rect class="${lleno>.5?"cr-nivelbat":""}" x="-14" y="-5" width="${28*lleno}" height="10" rx="1.6" fill="${c}"/>${lleno>.5?`<path d="M1 -6.4 l-5 8 h4 l-2 6 l6 -9 h-4 l2 -5z" fill="#0e1116"/>`:""}</g>`;
+  const BG={normal:["#3a241c","#140e0c","#2c211c","#110c0a"], thor:["#2c1652","#0b0617","#241a36","#0c0912"], record:["#3e2e0c","#120d04","#2e240f","#100c05"],
+    tripa:["#33261a","#16100b","#3c2d22","#17110c"], ambar:["#3c2d13","#161006","#30261a","#120e08"], convaleciente:["#123835","#071716","#1b3533","#0a1615"],
+    viaje:["#173356","#081325","#212d3e","#0b111b"], vacas:["#3aa6dc","#bfe8f5","#f3d49a","#c9a061"], esqui:["#2a5a9a","#a9d2f2","#f1f7fd","#bcd0e6"],
+    hospital:["#1d3452","#0d1a2b","#26394f","#0f1826"], agotado:["#231c36","#0d0a16","#2b2339","#100c18"], descarga:["#ff9a5c","#6a3fa0","#e8b878","#b9844e"]}[est];
+  const defs=s`<defs>
+    <linearGradient id="${u}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG[0]}"/><stop offset="1" stop-color="${BG[1]}"/></linearGradient>
+    <linearGradient id="${u}sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG[2]}"/><stop offset="1" stop-color="${BG[3]}"/></linearGradient>
+    <radialGradient id="${u}gl"><stop offset="0" stop-color="${CR[est].c}" stop-opacity=".5"/><stop offset="1" stop-color="${CR[est].c}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${u}to" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="${SL}"/><stop offset=".5" stop-color="${S}"/><stop offset="1" stop-color="${SD}"/></radialGradient>
+    <radialGradient id="${u}mu" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${SL}"/><stop offset=".55" stop-color="${S}"/><stop offset="1" stop-color="${SD}"/></radialGradient>
+    <radialGradient id="${u}be" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="${SL}"/><stop offset=".5" stop-color="${S}"/><stop offset="1" stop-color="${SD}"/></radialGradient>
+    <radialGradient id="${u}fa" cx=".4" cy=".36" r=".72"><stop offset="0" stop-color="${SL}"/><stop offset=".62" stop-color="${S}"/><stop offset="1" stop-color="${SD}"/></radialGradient>
+    <linearGradient id="${u}pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HB}"/><stop offset="1" stop-color="${HB2}"/></linearGradient>
+    <linearGradient id="${u}ac" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#f3f6fa"/><stop offset=".55" stop-color="#b6c0cd"/><stop offset="1" stop-color="#7d899a"/></linearGradient>
+    <linearGradient id="${u}hn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d8c599"/></linearGradient>
+    <linearGradient id="${u}cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${K2}"/><stop offset="1" stop-color="${K}"/></linearGradient>
+    <linearGradient id="${u}ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5230"/><stop offset="1" stop-color="#4e2914"/></linearGradient>
+    <linearGradient id="${u}cp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8324a"/><stop offset="1" stop-color="#6e1426"/></linearGradient>
+    <linearGradient id="${u}mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36a39b"/><stop offset="1" stop-color="#1d5e63"/></linearGradient>
+    <linearGradient id="${u}gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4d70"/><stop offset=".5" stop-color="#121a28"/><stop offset="1" stop-color="#4d6390"/></linearGradient>
+    <linearGradient id="${u}sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36e"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#b388ff"/></linearGradient>
+    <linearGradient id="${u}or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#e0a92a"/></linearGradient>
+    <linearGradient id="${u}hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${u}mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${est==="descarga"?"#7d4f9e":"#2aa1c8"}"/><stop offset="1" stop-color="${est==="descarga"?"#3d2a6e":"#1b7aa6"}"/></linearGradient>
+    <radialGradient id="${u}el"><stop offset="0" stop-color="#e6dcff" stop-opacity=".9"/><stop offset=".45" stop-color="#b388ff" stop-opacity=".45"/><stop offset="1" stop-color="#b388ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${u}au"><stop offset=".5" stop-color="${G}" stop-opacity="0"/><stop offset=".78" stop-color="${G}" stop-opacity=".4"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${u}lz"><stop offset="0" stop-color="#ffe6a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${u}tv" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#7fb8ff" stop-opacity=".45"/><stop offset="1" stop-color="#7fb8ff" stop-opacity="0"/></linearGradient>
+    <filter id="${u}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <pattern id="${u}fl" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="${J}"/><circle cx="2.5" cy="2.5" r="1.7" fill="#fff"/><circle cx="2.5" cy="2.5" r=".6" fill="${G}"/><circle cx="7" cy="6.6" r="1.2" fill="#ffd36e"/></pattern>
+    <pattern id="${u}az" width="15" height="15" patternUnits="userSpaceOnUse"><rect width="15" height="15" fill="#2c231b"/><rect x=".7" y=".7" width="13.6" height="13.6" rx="1.6" fill="#40332a"/></pattern>
+  </defs>`;
+  let fondo=s`<rect width="300" height="180" fill="url(#${u}bg)"/>`, suelo=s`<rect y="150" width="300" height="30" fill="url(#${u}sb)"/><path d="M0 150 H300" stroke="#000" stroke-opacity=".25"/>`,
+    luz=s`<ellipse cx="150" cy="156" rx="112" ry="26" fill="url(#${u}gl)"/>`, escena="", frente="";
+  if(est==="normal"){
+    fondo+=s`<g opacity=".92"><rect x="26" y="46" width="7" height="105" rx="1.5" fill="#3a4250"/><rect x="78" y="46" width="7" height="105" rx="1.5" fill="#3a4250"/><rect x="22" y="42" width="67" height="6" rx="2" fill="#4a5363"/>
+      ${[0,1,2,3,4,5,6,7].map(k=>s`<circle cx="29.5" cy="${58+k*11}" r="1" fill="#1b2029"/><circle cx="81.5" cy="${58+k*11}" r="1" fill="#1b2029"/>`).join("")}
+      <rect x="6" y="86" width="100" height="3.4" rx="1.7" fill="#b8c2cf"/><rect x="12" y="71" width="7.5" height="33" rx="2" fill="#d64545"/><rect x="20.5" y="76" width="5" height="23" rx="1.6" fill="#3f7fd6"/><rect x="86" y="76" width="5" height="23" rx="1.6" fill="#3f7fd6"/><rect x="92.5" y="71" width="7.5" height="33" rx="2" fill="#d64545"/></g>
+      <g filter="url(#${u}bl)"><path d="M246 18 L234 40 L243 40 L237 58 L258 32 L248 32 L255 18Z" fill="none" stroke="${J}" stroke-width="3.4"/><text x="246" y="77" text-anchor="middle" font-size="10" font-weight="900" letter-spacing="2.4" fill="${J}" font-family="system-ui,sans-serif">CRASHERS</text></g>
+      <g class="cr-neon"><path d="M246 18 L234 40 L243 40 L237 58 L258 32 L248 32 L255 18Z" fill="none" stroke="#ffd9cc" stroke-width="1.3" stroke-linejoin="round"/><text x="246" y="77" text-anchor="middle" font-size="10" font-weight="900" letter-spacing="2.4" fill="#ffd9cc" font-family="system-ui,sans-serif">CRASHERS</text></g>`;
+    suelo+=s`<g opacity=".95">${[[150,20,"#d64545"],[145.5,18,"#3f7fd6"],[141,16,"#f4c542"],[136.5,13,"#3ecf72"]].map(([y,r,c])=>s`<rect x="${262-r}" y="${y-3}" width="${2*r}" height="4.4" fill="${c}" opacity=".75"/><ellipse cx="262" cy="${y-3}" rx="${r}" ry="3.2" fill="${c}"/><ellipse cx="262" cy="${y-3}" rx="3" ry="1" fill="#0006"/>`).join("")}
+      <path d="M226 136 q0 -10 9 -10 q9 0 9 10" stroke="#3a4250" stroke-width="3.4" fill="none"/><circle cx="235" cy="143" r="9" fill="#3a4250"/><circle cx="232" cy="140" r="2.6" fill="#fff" opacity=".15"/></g>`;
+    escena=dePie("apoyo","feliz","sonrisa",{mano:H=>martillo(H.R[0],-50.4,180,1.2)});
+  } else if(est==="thor"){
+    fondo+=[[34,24,1.1],[96,14,.9],[156,22,1.2],[222,12,1],[276,26,1.1]].map(([x,y,k])=>nube(x,y,k,"#3c2668","#6b4bb0")).join("")
+      +s`<path class="cr-flash" d="M60 30 L46 72 L57 72 L42 118 L78 60 L64 60 L77 30Z" fill="#d9caff" opacity=".55"/><path class="cr-flash f2" d="M246 34 L236 64 L245 64 L232 100 L262 56 L251 56 L262 34Z" fill="#d9caff" opacity=".5"/>`
+      +s`<path d="M0 150 L30 138 L62 146 L96 136 L130 146 L170 138 L208 147 L246 136 L278 145 L300 140 L300 152 L0 152Z" fill="#1d1430"/>`;
+    luz=s`<ellipse cx="150" cy="96" rx="96" ry="90" fill="url(#${u}gl)" class="cr-pulso"/>`;
+    escena=dePie("thor","decidido","dientes",{mano:H=>martillo(H.R[0],H.R[1],10,1.06,true)});
   } else if(est==="record"){
-    fondo=`<circle cx="80" cy="70" r="62" fill="url(#${u}gl)"/>${confeti}`;
-    escena=dePie("arriba","feliz","grande",{cabezaExtra:corona});
-  } else if(est==="normal"){
-    escena=dePie("apoyo","feliz","sonrisa",{delante:martillo(114,128,180,.95)});
+    fondo+=s`<path d="M92 0 L128 152 L172 152 L122 0Z" fill="url(#${u}hz)"/><path d="M208 0 L172 152 L128 152 L178 0Z" fill="url(#${u}hz)"/>`
+      +[[38,40],[262,52],[70,98],[232,110],[118,22],[196,30]].map(([x,y],i)=>s`<path class="cr-brillo" style="animation-delay:${i*.35}s" d="M${x} ${y-6} Q${x} ${y} ${x+6} ${y} Q${x} ${y} ${x} ${y+6} Q${x} ${y} ${x-6} ${y} Q${x} ${y} ${x} ${y-6}Z" fill="#fff3c4"/>`).join("");
+    escena=s`<rect x="106" y="148" width="88" height="22" rx="3" fill="url(#${u}or)" stroke="#a87b0f" stroke-width="1.2"/><rect x="106" y="148" width="88" height="5" rx="2" fill="#fff3c4" opacity=".55"/><text x="150" y="166" text-anchor="middle" font-size="13" font-weight="900" fill="#7a560a" font-family="system-ui,sans-serif">1</text>`
+      +dePie("flex","orgullo","grande",{y:149,k:.85,cab:{extra:corona}});
+    frente=[[30,"#ff6a3d"],[64,"#3dd6c6"],[96,"#f4c542"],[132,"#b388ff"],[176,"#3ecf72"],[212,"#ff6a3d"],[246,"#5aa8ff"],[278,"#f4c542"],[50,"#b388ff"],[230,"#3dd6c6"]]
+      .map(([x,c],i)=>s`<g class="cr-cae" style="animation-delay:${(i*.37)%2.6}s;animation-duration:${2.4+(i%3)*.5}s"><rect x="${x}" y="-12" width="4.4" height="8" rx="1.4" fill="${c}"/></g>`).join("");
+  } else if(est==="tripa"){
+    fondo+=s`<rect width="300" height="150" fill="url(#${u}az)" opacity=".55"/>
+      <path d="M78 150 L132 176 L30 178Z" fill="#fff4cf" opacity=".12"/>
+      <rect x="22" y="34" width="56" height="118" rx="6" fill="#cfd5de" stroke="#7e8796" stroke-width="1.4"/><rect x="27" y="39" width="46" height="108" rx="3" fill="#fff2c6"/>
+      <path d="M27 70 H73 M27 100 H73 M27 126 H73" stroke="#d8c48e" stroke-width="2"/>
+      <rect x="32" y="50" width="7" height="19" rx="2" fill="#3ecf72"/><rect x="43" y="56" width="10" height="13" rx="1.5" fill="#fff" stroke="#9fb0c4" stroke-width=".8"/><path d="M56 99 L70 99 L66 86Z" fill="#ff7eb6"/><path d="M56 99 L70 99 L66 86" stroke="#c75c8c" fill="none" stroke-width=".8"/>
+      <ellipse cx="44" cy="96" rx="9" ry="4" fill="#ff9a5c"/><rect x="34" y="108" width="30" height="16" rx="3" fill="#f4c542" opacity=".8"/>
+      <path d="M22 34 L8 42 L8 146 L22 152Z" fill="#b9c0cb" stroke="#7e8796" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="78" width="2.4" height="26" rx="1.2" fill="#7e8796"/>`;
+    suelo+=s`<path d="M222 160 L290 160 L282 148 L230 148Z" fill="#c8955c" stroke="#8a5f33" stroke-width="1"/><path d="M230 148 L282 148 L276 122 L236 122Z" fill="#d9a86c" stroke="#8a5f33" stroke-width="1"/>
+      <ellipse cx="256" cy="153" rx="22" ry="5" fill="#f2b04f"/><path d="M256 153 L278 153 A22 5 0 0 1 256 158Z" fill="#c8955c"/>${[[244,152],[252,155],[262,151],[268,154]].map(([x,y])=>s`<circle cx="${x}" cy="${y}" r="1.8" fill="#d64545"/>`).join("")}
+      <g opacity=".9"><rect x="196" y="150" width="22" height="3.6" rx="1.5" fill="#7c8696"/><rect x="190" y="144" width="7" height="15" rx="2" fill="#4a5363"/><rect x="217" y="144" width="7" height="15" rx="2" fill="#4a5363"/>
+      <path d="M186 140 L198 152 M186 152 L196 142 M184 146 H198 M228 140 L216 152 M228 150 L218 142" stroke="#e8edf3" stroke-width=".5" opacity=".6"/><circle cx="187" cy="140" r="1.6" fill="#111"/><path d="M187 132 V139" stroke="#e8edf3" stroke-width=".4"/></g>`;
+    escena=dePie("donut","culpable","mueca",{cab:{extra:s`<path d="M${HR-3} -12 q2.8 4.2 0 6.4 q-2.8 -2.2 0 -6.4z" fill="#8fd3ff" stroke="#4a9fd6" stroke-width=".7"/>`},
+      delante:H=>donut(H.R[0]+1,H.R[1]-9)+puno(H.R)+(bg>0?s`<circle cx="-5" cy="${-74+bg*2}" r="1" fill="#c98a4b"/><circle cx="4" cy="${-70+bg*3}" r=".9" fill="#c98a4b"/><circle cx="9" cy="${-66+bg*4}" r=".8" fill="#ff7eb6"/>`:"")});
   } else if(est==="ambar"){
-    escena=dePie("taza","cansado","sonrisa",{delante:taza(R[0]-9,103)});
+    fondo+=s`<rect x="22" y="24" width="76" height="72" rx="4" fill="#5a4626"/><rect x="27" y="29" width="66" height="62" fill="#e6a94f" opacity=".55"/>
+      <circle cx="52" cy="58" r="13" fill="#ffd36e"/>${nube(66,64,.8,"#f4ead6","#fff")}<path d="M60 29 V91 M27 60 H93" stroke="#5a4626" stroke-width="3"/>
+      <circle cx="252" cy="46" r="18" fill="#f5ecd8" stroke="#6b5530" stroke-width="2.4"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>s`<path d="M${252+Math.sin(k*.5236)*14} ${46-Math.cos(k*.5236)*14} L${252+Math.sin(k*.5236)*16} ${46-Math.cos(k*.5236)*16}" stroke="#6b5530" stroke-width="1.2"/>`).join("")}
+      <path d="M252 46 L252 35 M252 46 L245 50" stroke="#3a2a12" stroke-width="2" ${R}/>`;
+    suelo+=s`<path d="M252 150 L248 130 H272 L268 150Z" fill="#b8653a"/>${[[-14,-26],[-4,-34],[8,-30],[16,-20],[-18,-14]].map(([a,b])=>s`<path d="M260 130 q${a*.4} ${b*.6} ${a} ${b}" stroke="#3ecf72" stroke-width="4" ${R}/>`).join("")}`;
+    escena=dePie("taza","cansado","sonrisa",{mano:H=>taza(H.R[0]-8,H.R[1]+2)});
   } else if(est==="convaleciente"){
-    escena=dePie("taza","cansado","plana",{cuello:bufanda, delante:taza(R[0]-9,103,"#e8f4ff","#9bd18a")});
+    fondo+=s`<rect x="20" y="22" width="80" height="84" rx="4" fill="#28504d"/><rect x="25" y="27" width="70" height="74" fill="#0e2a33"/>
+      ${[[32,0],[46,.6],[60,1.2],[74,.3],[88,.9],[39,1.5],[67,1.9],[81,2.2]].map(([x,d])=>s`<path class="cr-lluvia" style="animation-delay:${d}s" d="M${x} 30 l-3 9" stroke="#8fd3ff" stroke-width="1.3" ${R}/>`).join("")}
+      <path d="M60 27 V101 M25 64 H95" stroke="#28504d" stroke-width="3"/>`;
+    suelo+=s`<rect x="226" y="112" width="62" height="40" rx="3" fill="#5b4a3a"/><rect x="230" y="126" width="54" height="12" rx="2" fill="#6e5a47"/><circle cx="257" cy="132" r="1.6" fill="#d9c7a0"/>
+      <rect x="234" y="98" width="24" height="14" rx="2" fill="#9fd3ff"/><path d="M243 98 q3 -9 8 -3 q-2 3 -4 3z" fill="#fff"/><path d="M266 112 q0 -12 10 -12 q10 0 10 12z" fill="#fff4dc"/><path class="cr-vapor" d="M272 96 q-3 -4 0 -8 M279 96 q3 -4 0 -8" stroke="#ffffffaa" stroke-width="1.5" ${R}/>`;
+    escena=dePie("manta","cansado","plana",{abrigo:manta, cuello:bufanda, mano:H=>taza(0,(H.L[1]+H.R[1])/2+2,"#e8f4ff","#9bd18a")});
   } else if(est==="viaje"){
-    escena=dePie("maleta","gafas","sonrisa",{delante:`<rect x="${R[0]+1}" y="120" width="26" height="24" rx="4" fill="#5aa8ff"/><rect x="${R[0]+8}" y="115" width="12" height="6" rx="2" fill="none" stroke="#2e6db3" stroke-width="2.4"/><circle cx="${R[0]+9}" cy="131" r="4" fill="#f4c542"/><rect x="${R[0]+15}" y="127" width="8" height="7" rx="1.5" fill="#ff6a3d"/>`});
+    fondo+=s`<rect x="0" y="14" width="300" height="114" fill="#2f5f96" opacity=".55"/>${nube(60,56,.7,"#9cc2ec","#d6e8fb")}${nube(232,44,.9,"#9cc2ec","#d6e8fb")}
+      <g class="cr-avion"><path d="M0 0 L26 -2 Q32 -2 32 1 Q32 4 26 4 L0 2Z M12 -1 L4 -12 L9 -12 L20 -1Z M12 3 L5 13 L10 13 L20 3Z M2 0 L-3 -7 L1 -7 L5 0Z" fill="#eef3f9" transform="translate(0 40)"/></g>
+      ${[60,120,180,240].map(x=>s`<rect x="${x-2}" y="14" width="4" height="114" fill="#0c1a2c"/>`).join("")}<rect x="0" y="126" width="300" height="4" fill="#0c1a2c"/>
+      <rect x="12" y="12" width="84" height="38" rx="3" fill="#0b0f14" stroke="#30394a"/>${[["AMS ✈ PMI","OK"],["AMS ✈ BCN","EMBARQUE"],["AMS ✈ INN","08:15"]].map(([a,b],i)=>s`<text x="17" y="${23+i*10}" font-size="6" font-family="ui-monospace,monospace" fill="#ffd36e">${a}</text><text x="91" y="${23+i*10}" text-anchor="end" font-size="6" font-family="ui-monospace,monospace" fill="${i===1?"#3ecf72":"#ffd36e"}">${b}</text>`).join("")}`;
+    escena=dePie("viaje","gafas","sonrisa",{mano:H=>maleta(H.L[0],H.L[1]), cuello:cojin});
   } else if(est==="vacas"){
-    fondo=`<circle cx="128" cy="34" r="15" fill="#ffd36e"/><circle cx="128" cy="34" r="22" fill="#ffd36e" opacity=".2"/>`;
-    { const x=R[0]-9, y=101;
-    escena=dePie("taza","gafas","grande",{delante:`<g><path d="M${x+2} ${y-12} l7 -12" stroke="#fff" stroke-width="1.6"/><path d="M${x+3} ${y-21} q7 -9 14 1z" fill="#3ecf72"/><path d="M${x+3} ${y-21} q7 -9 14 1" stroke="#2aa35a" stroke-width="1" fill="none"/>
-      <path d="M${x-9} ${y-12} L${x+9} ${y-12} L${x+1} ${y-3} L${x+1} ${y+5} L${x+5} ${y+6.5} L${x-5} ${y+6.5} L${x-1} ${y+5} L${x-1} ${y-3}Z" fill="#ffffffd9"/>
-      <path d="M${x-7} ${y-10.5} L${x+7} ${y-10.5} L${x+1} ${y-4.5} L${x-1} ${y-4.5}Z" fill="#ff6a3d"/><circle cx="${x-6}" cy="${y-12}" r="2.4" fill="#ffd36e"/></g>`}); }
+    fondo+=s`<circle cx="252" cy="36" r="30" fill="#fff6c2" opacity=".35"/><circle cx="252" cy="36" r="17" fill="#ffe27a"/>${nube(70,34,.7,"#ffffffcc","#fff")}
+      <rect y="110" width="300" height="42" fill="url(#${u}mar)"/><g class="cr-ola">${[0,1,2].map(k=>s`<path d="M${-20} ${118+k*10} ${Array.from({length:12},(_,i)=>`q7 -3 14 0 t14 0`).join(" ")}" stroke="#d8f6ff" stroke-width="1.3" fill="none" opacity="${.7-k*.15}"/>`).join("")}</g>`;
+    suelo+=palmera(266,152,1,96)+s`<path d="M40 152 L46 84" stroke="#e8edf3" stroke-width="2.2"/><path d="M8 92 Q46 62 86 92Z" fill="${J}"/><path d="M8 92 Q18 80 30 74 L36 86Z M50 70 Q60 74 68 80 L62 90Z" fill="#fff" opacity=".9"/>`;
+    escena=dePie("coctel","gafas","grande",{mano:H=>coctel(H.R[0]-6,H.R[1]+2)});
   } else if(est==="esqui"){
-    fondo=`<path d="M0 150 L42 96 L70 126 L104 82 L160 150Z" fill="#e8f1fb" opacity=".25"/>`+[[24,30],[58,16],[118,22],[140,54],[36,74]].map(([x,y],i)=>`<circle class="cr-nieve" style="animation-delay:${i*.5}s" cx="${x}" cy="${y}" r="2.2" fill="#fff"/>`).join("");
-    escena=dePie("abajo","gafasSki","sonrisa",{detras:`<rect x="${cx-4}" y="40" width="7" height="116" rx="3.5" fill="#ff6a3d" transform="rotate(-24 ${cx} 98)"/><rect x="${cx-4}" y="40" width="7" height="116" rx="3.5" fill="#3dd6c6" transform="rotate(24 ${cx} 98)"/>`});
+    fondo+=s`<path d="M-10 152 L52 62 L94 112 L140 40 L198 116 L236 68 L310 152Z" fill="#5b7fb0"/><path d="M52 62 L40 80 L50 77 L58 86 L66 76Z M140 40 L125 62 L137 58 L145 69 L156 60Z M236 68 L224 85 L234 82 L242 90 L250 83Z" fill="#fff"/>
+      <path d="M-10 152 L70 104 L122 138 L182 96 L252 132 L310 106 L310 152Z" fill="#3e6496"/>`+pino(26,152,.9)+pino(48,154,.7)+pino(262,152,.95)+pino(284,155,.7);
+    escena=dePie("ski","ski","sonrisa",{detras:esquis, mano:H=>baston(H.L,-1)+baston(H.R,1), cab:{go:nv<3?gorro:""}});
+    frente=[[22,0],[58,.7],[96,1.6],[134,.3],[176,1.1],[214,2],[250,.5],[284,1.4],[40,2.4],[196,2.8]].map(([x,d])=>s`<circle class="cr-nieve" style="animation-delay:${d}s" cx="${x}" cy="10" r="2" fill="#fff"/>`).join("");
   } else if(est==="hospital"){
-    fondo=`<circle cx="26" cy="28" r="12" fill="#fff" opacity=".9"/><path d="M22 28 h8 M26 24 v8" stroke="#ff5a5a" stroke-width="3.4" stroke-linecap="round"/>
-      <polyline class="cr-ecg" points="44,30 70,30 75,20 80,40 85,26 89,30 118,30" fill="none" stroke="#3ecf72" stroke-width="2.4" stroke-linejoin="round"/>`;
-    const hx=44, hy=86;
-    escena=`<line x1="146" y1="42" x2="146" y2="138" stroke="#9aa4b2" stroke-width="3"/><path d="M138 138 h16" stroke="#9aa4b2" stroke-width="3" stroke-linecap="round"/>
-      <rect x="137" y="40" width="18" height="24" rx="5" fill="#d6ecff" stroke="#9cc4ff"/><path d="M146 64 Q146 96 96 98" stroke="#cfe3fb" stroke-width="2" fill="none"/>
-      ${nv>=3?`<g transform="translate(146 36) scale(.5)"><path d="M-17 -12 Q-33 -15 -33 -34 Q-25 -21 -14 -19Z M17 -12 Q33 -15 33 -34 Q25 -21 14 -19Z" fill="#efe3c8"/><path d="M-21 -2 Q-21 -26 0 -26 Q21 -26 21 -2Z" fill="url(#${u}st)"/></g>`:""}
-      <rect x="14" y="74" width="9" height="66" rx="3" fill="#dfe7f1"/><rect x="132" y="98" width="7" height="42" rx="3" fill="#dfe7f1"/>
-      <rect x="16" y="104" width="122" height="16" rx="5" fill="#fff"/><rect x="16" y="118" width="122" height="5" fill="#c9d4e2"/>
-      <ellipse cx="40" cy="100" rx="18" ry="8" fill="#fff" stroke="#e3e9f1"/>
-      ${martillo(122,130,-62,.6)}
-      ${cabeza(hx,hy,"cansado","plana",`<circle cx="${hx-11}" cy="${hy+7}" r="3.6" fill="#ff7b7b" opacity=".55"/><circle cx="${hx+11}" cy="${hy+7}" r="3.6" fill="#ff7b7b" opacity=".55"/>
-        <path d="M${hx-12} ${hy-17} q12 -9 24 0 q-2 6 -12 6 q-10 0 -12 -6z" fill="#7cc0ff" opacity=".95"/>
-        <g transform="rotate(-18 ${hx+3} ${hy+12})"><rect x="${hx+3}" y="${hy+10.5}" width="20" height="3.4" rx="1.7" fill="#eef4fb" stroke="#b9c6d6" stroke-width=".6"/><circle cx="${hx+23}" cy="${hy+12.2}" r="2.6" fill="#ff5a5a"/></g>`, false)}
-      <path d="M60 99 Q96 88 136 98 L136 114 L60 114Z" fill="#8fbaf5"/><path d="M70 96 L70 114 M90 92 L90 114 M110 92 L110 114" stroke="#7aa6e6" stroke-width="2"/>
-      ${brazo([[66,104],[80,103],[94,99]])}`;
+    const T0=tumbado({o:"cansado",b:"termometro",cab:{ca:false,extra:s`<path d="M-13 -16 q13 -9 26 0 q-2 6.4 -13 6.4 q-11 0 -13 -6.4z" fill="#7cc0ff" stroke="#3f8fd6" stroke-width=".9"/><path d="M-2 -15 l4 2 M0 -16 v4" stroke="#fff" stroke-width="1"/>`}});
+    const X=78, Y=112, k=1.2, hx=X+T0.hb[0]*k, hy=Y+T0.hb[1]*k;
+    fondo+=s`<rect x="22" y="20" width="72" height="42" rx="5" fill="#0b131d" stroke="#3a4a60" stroke-width="1.4"/><polyline class="cr-ecg" points="28,44 44,44 49,32 55,54 60,38 64,44 88,44" fill="none" stroke="#3ecf72" stroke-width="2.2" stroke-linejoin="round"/><text x="88" y="30" text-anchor="end" font-size="7" font-weight="800" fill="#3ecf72" font-family="system-ui,sans-serif">♥ 52</text>
+      <path d="M212 34 q-11 -12 -1 -18 q6 -3 9 3 q3 -6 9 -3 q10 6 -1 18 l-8 8z" fill="#ff5a5a" stroke="#b83333" stroke-width="1"/><path d="M207 22 q2 -3 5 -2" stroke="#fff" stroke-width="1.6" ${R} opacity=".7"/><path d="M219 42 Q214 80 226 124" stroke="#c9d2de" stroke-width=".8" fill="none"/>
+      <line x1="266" y1="38" x2="266" y2="158" stroke="#9aa4b2" stroke-width="3"/><path d="M256 158 h20" stroke="#9aa4b2" stroke-width="3" ${R}/><rect x="256" y="40" width="20" height="26" rx="5" fill="#d6ecff" stroke="#9cc4ff"/><rect x="259" y="50" width="14" height="13" rx="3" fill="#b9dcff"/>
+      ${nv>=3?s`<g transform="translate(266 32) scale(.42)">${casco}</g>`:""}
+      <path d="M266 66 Q248 112 ${hx} ${hy}" stroke="#cfe3fb" stroke-width="1.6" fill="none"/>`;
+    escena=s`<rect x="52" y="82" width="11" height="72" rx="3" fill="#dfe7f1"/><rect x="56" y="126" width="196" height="16" rx="4" fill="#fff"/><rect x="56" y="140" width="196" height="5" fill="#c9d4e2"/><rect x="242" y="112" width="8" height="40" rx="3" fill="#dfe7f1"/>
+      <path d="M64 145 v10 M240 145 v10" stroke="#9aa4b2" stroke-width="3"/><circle cx="64" cy="157" r="2.6" fill="#4a5363"/><circle cx="240" cy="157" r="2.6" fill="#4a5363"/>
+      <ellipse cx="80" cy="121" rx="24" ry="9" fill="#fff" stroke="#e3e9f1"/>
+      <g transform="translate(${X} ${Y}) scale(${k})">${T0.atras}${T0.cabeza}
+        <path d="M27 -1 Q32 -8 38 -6 C44 ${-8-20*bg} 58 ${T0.ty-2} 68 -2.5 L96 -2 Q110 -3 115 -8 Q121 -11 124 -4 L125 18 L27 18Z" fill="#9cc2f2" stroke="#5f8fcf" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M27 4 Q76 8 124 4" stroke="#fff" stroke-width="2.4" opacity=".55" fill="none"/><path d="M50 4 l-2 12 M80 4 l1 12 M104 3 l3 13" stroke="#7aa6e6" stroke-width="1.4" ${R}/>
+        ${T0.brazo}<rect x="${T0.hb[0]-9}" y="${T0.hb[1]+1}" width="7" height="4" rx="1" fill="#fff" transform="rotate(-30 ${T0.hb[0]-6} ${T0.hb[1]+3})" opacity=".95"/></g>`;
   } else if(est==="agotado"){
-    fondo=`<g class="cr-bat"><rect x="62" y="12" width="34" height="16" rx="3" fill="none" stroke="#ff5a5a" stroke-width="2.4"/><rect x="96" y="17" width="3.5" height="6" rx="1" fill="#ff5a5a"/><rect x="65" y="15" width="6" height="10" rx="1.5" fill="#ff5a5a"/></g>
-      <text class="cr-z" x="112" y="46" fill="#9aa4b2" font-size="12" font-weight="700">z</text><text class="cr-z z2" x="120" y="36" fill="#9aa4b2" font-size="9" font-weight="700">z</text>`;
-    escena=`<rect x="14" y="78" width="132" height="40" rx="14" fill="#4b5568"/><rect x="10" y="98" width="20" height="38" rx="8" fill="#56627a"/><rect x="130" y="98" width="20" height="38" rx="8" fill="#56627a"/>
-      <rect x="24" y="112" width="112" height="22" rx="7" fill="#5f6b83"/><path d="M28 140 v6 M132 140 v6" stroke="#3a4352" stroke-width="4" stroke-linecap="round"/>
-      <path d="M${cx-sw+4} 92 Q${cx} 84 ${cx+sw-4} 92 L${cx+sw-6} 118 L${cx-sw+6} 118Z" fill="${J}"/>
-      ${brazo([[cx-sw+7,96],[cx-sw-4,108],[cx-sw-10,116]])}
-      <g transform="rotate(14 80 64)">${cabeza(cx,cy+12,"cansado","plana")}</g>
-      <path d="M40 112 Q80 100 120 112 L124 132 L36 132Z" fill="#9aa4b2"/><path d="M48 112 l4 20 M64 106 l3 26 M80 104 l0 28 M96 106 l-3 26 M112 112 l-4 20" stroke="#8a94a3" stroke-width="1.6"/>`;
+    const T0=tumbado({o:"cansado",b:"plana",mano:hb=>s`<g transform="rotate(-20 ${hb[0]} ${hb[1]})"><rect x="${hb[0]-3.4}" y="${hb[1]-12}" width="6.8" height="14" rx="2" fill="${K}"/><circle cx="${hb[0]}" cy="${hb[1]-8.6}" r="1.3" fill="#ff5a5a"/><path d="M${hb[0]-1.6} ${hb[1]-4.6} h3.2 M${hb[0]-1.6} ${hb[1]-2.6} h3.2" stroke="#5a6475" stroke-width=".9"/></g>`});
+    fondo+=s`<rect x="40" y="26" width="48" height="34" rx="2" fill="#3a3150" stroke="#b39a6a" stroke-width="2.4"/><circle cx="54" cy="48" r="6" fill="none" stroke="#e8edf3" stroke-width="1.6"/><circle cx="74" cy="48" r="6" fill="none" stroke="#e8edf3" stroke-width="1.6"/><path d="M54 48 L62 38 L74 48 M60 38 h5" stroke="${J}" stroke-width="1.6" ${R}/>
+      <path d="M300 30 L210 70 L210 150 L300 160Z" fill="url(#${u}tv)" class="cr-tv"/>
+      <circle cx="20" cy="70" r="30" fill="url(#${u}lz)"/><path d="M8 72 L32 72 L28 54 L12 54Z" fill="#ffd9a0"/><path d="M20 72 V150 M12 150 h16" stroke="#8a7a66" stroke-width="2.4" ${R}/>`
+      +bateria(150,22,"#ff5a5a",.14,"cr-bat")+s`<text class="cr-z" x="112" y="66" fill="#b8c1cf" font-size="13" font-weight="800">z</text><text class="cr-z z2" x="122" y="54" fill="#b8c1cf" font-size="10" font-weight="800">z</text>`;
+    escena=s`<rect x="46" y="76" width="208" height="58" rx="16" fill="#4b4466"/><path d="M60 88 H150 M156 88 H242" stroke="#5c5479" stroke-width="16" ${R}/>
+      <rect x="34" y="100" width="30" height="50" rx="10" fill="#5c5479"/><rect x="236" y="100" width="30" height="50" rx="10" fill="#5c5479"/><rect x="58" y="124" width="184" height="24" rx="8" fill="#6a6290"/><path d="M48 150 v6 M252 150 v6" stroke="#2a2438" stroke-width="5" ${R}/>
+      <g transform="translate(82 108) scale(1.12)">${T0.atras}${T0.cabeza}${T0.brazo}</g>
+      <path d="M200 160 L206 140 L222 138 L224 160Z" fill="#f4c542" stroke="#b88a12" stroke-width="1"/><text x="213" y="153" text-anchor="middle" font-size="5" font-weight="900" fill="#b8321a" font-family="system-ui,sans-serif">CHIPS</text><ellipse cx="232" cy="161" rx="3.4" ry="1.6" fill="#f2c55a"/><ellipse cx="240" cy="163" rx="3" ry="1.4" fill="#f2c55a"/>`;
   } else if(est==="descarga"){
-    fondo=`<g class="cr-carga"><rect x="62" y="12" width="34" height="16" rx="3" fill="none" stroke="#3ecf72" stroke-width="2.4"/><rect x="96" y="17" width="3.5" height="6" rx="1" fill="#3ecf72"/>
-      <rect class="cr-nivelbat" x="65" y="15" width="28" height="10" rx="1.5" fill="#3ecf72"/><path d="M80 14 l-5 8 h4 l-2 6 l6 -9 h-4 l2 -5z" fill="#0e1116"/></g>`;
-    escena=`<path d="M22 150 L26 58 M138 150 L134 58" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
-      <path d="M26 62 Q30 48 18 40 M26 62 Q38 50 46 54 M134 62 Q130 48 142 40 M134 62 Q122 50 114 54" stroke="#3ecf72" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <g class="cr-mece">
-      ${cabeza(54,88,"gafas","sonrisa","",false)}
-      ${brazo([[64,104],[56,96],[48,92]])}
-      <path d="M26 68 Q80 138 134 68 Q120 112 80 116 Q40 112 26 68Z" fill="#ff6a3d"/><path d="M30 74 Q80 132 130 74" stroke="#ffd36e" stroke-width="3" fill="none"/><path d="M36 84 Q80 126 124 84" stroke="#3dd6c6" stroke-width="3" fill="none"/>
-      <path d="M104 96 q8 -6 14 -2 l-2 6 q-6 -2 -12 2z" fill="${S}"/></g>`;
+    const T0=tumbado({o:"gafas",b:"sonrisa",mano:hb=>s`<circle cx="${hb[0]-1}" cy="${hb[1]-7}" r="7" fill="#7a4a26" stroke="#4a2a12" stroke-width="1"/><path d="M${hb[0]-6} ${hb[1]-10} q5 -3 10 0" stroke="#5a3418" stroke-width="1.2" fill="none"/><path d="M${hb[0]+1} ${hb[1]-13} l4 -9" stroke="#fff" stroke-width="1.4"/><path d="M${hb[0]+3} ${hb[1]-20} q6 -7 12 1z" fill="${J}"/>`});
+    fondo+=s`<circle cx="150" cy="114" r="34" fill="#ffd36e" opacity=".35"/><circle cx="150" cy="114" r="24" fill="#ffd36e"/><rect y="112" width="300" height="40" fill="url(#${u}mar)"/>
+      ${[[150,118,40],[150,125,30],[150,132,20],[150,139,12]].map(([x,y,w])=>s`<path d="M${x-w/2} ${y} h${w}" stroke="#ffd36e" stroke-width="2" opacity=".55" ${R}/>`).join("")}
+      <path d="M60 40 q4 -4 8 0 q4 -4 8 0 M212 30 q3 -3 6 0 q3 -3 6 0" stroke="#3a2250" stroke-width="1.4" fill="none" ${R}/>`
+      +bateria(150,22,"#3ecf72",1,"cr-carga");
+    suelo=s`<rect y="150" width="300" height="30" fill="url(#${u}sb)"/>`+palmera(34,156,1,104)+palmera(266,156,-1,104);
+    escena=s`<g class="cr-hamaca"><path d="M46 66 L70 104 M254 66 L230 104" stroke="#d9c7a0" stroke-width="1.4"/>
+      <g transform="translate(84 104) scale(1.12) rotate(2)">${T0.atras}${T0.cabeza}${T0.brazo}</g>
+      <path d="M62 104 Q150 150 238 104 L238 110 Q150 160 62 110Z" fill="${J}" stroke="#a63d1a" stroke-width="1.2"/><path d="M66 106 Q150 150 234 106" stroke="#ffd36e" stroke-width="2.4" fill="none"/><path d="M68 109 Q150 154 232 109" stroke="${T}" stroke-width="2" fill="none"/></g>`;
   }
-  return `<svg viewBox="0 0 160 160" role="img" aria-label="${CR[est].t}, nivel ${nv}" class="cr-svg ${est}">
-    <defs><linearGradient id="${u}st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef5"/><stop offset="1" stop-color="#9aa6b6"/></linearGradient>
-      <linearGradient id="${u}sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36e"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#b388ff"/></linearGradient>
-      <radialGradient id="${u}gl"><stop offset="0" stop-color="${CR[est].c}" stop-opacity=".55"/><stop offset="1" stop-color="${CR[est].c}" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${u}au"><stop offset=".55" stop-color="#f4c542" stop-opacity="0"/><stop offset=".8" stop-color="#f4c542" stop-opacity=".45"/><stop offset="1" stop-color="#f4c542" stop-opacity="0"/></radialGradient></defs>
-    ${nv>=5&&!["hospital","agotado","descarga"].includes(est)?`<circle class="cr-aura" cx="80" cy="88" r="70" fill="url(#${u}au)"/>`:""}
-    ${fondo}<g class="cr-cuerpo">${escena}</g></svg>`;
+  const aura=nv>=5&&!["hospital","agotado","descarga"].includes(est)?s`<circle class="cr-aura" cx="150" cy="100" r="80" fill="url(#${u}au)"/>`:"";
+  return s`<svg viewBox="0 0 300 180" role="img" aria-label="${CR[est].t}, nivel ${nv}" class="cr-svg ${est}">${defs}${fondo}${suelo}${luz}${aura}${escena}${frente}</svg>`;
 }
 function vCrasher(){
-  const P=crProgreso(), est=crEstado(P), C=CR[est], nv=P.nv, [nom,lema]=CR_NIV[nv-1];
-  const dia=Math.floor(HOYD/864e5), rec=P.mejoras.find(m=>m.record);
-  const frase=C.f[dia%C.f.length].replace("{lift}", rec?LIFT[rec.key].t:"").replace("{kg}", rec?fmtKg(Math.round(rec.kg)):"");
+  const P=crProgreso(), F=crFisico(P), est=crEstado(P,F), C=CR[est], nv=P.nv, [nom]=CR_NIV[nv-1];
+  const dia=Math.floor(HOYD/864e5), rec=P.mejoras.find(m=>m.record), pct=x=>Math.round(x*100);
+  const frase=C.f[dia%C.f.length].replace("{lift}",rec?LIFT[rec.key].t:"").replace("{kg}",rec?fmtKg(Math.round(rec.kg)):"").replace("{h}",F.hechas).replace("{p}",F.plan);
   const lo=CR_UMB[nv-1], hi=CR_UMB[nv], pc=nv>=5?100:Math.round((P.xp-lo)/(hi-lo)*100);
-  const chips=[];
-  if(P.fz!=null) chips.push(`💪 Fuerza ${Math.round(P.fz*100)} %`);
-  if(P.bc!=null) chips.push(`🚴 Bici ${P.hechas}/${P.plan}`);
-  P.mejoras.filter(m=>!m.record).forEach(m=>chips.push(`📈 +${fmtKg(Math.round(m.kg*2)/2)} kg ${LIFT[m.key].t.toLowerCase()}`));
+  const stats=[["💪","Músculo",pct(F.m)+" %",F.m,""],["🍩","Tripa",F.g<.1?"Tableta":F.g<.35?"Poca":F.g<.65?"Asomando":"¡Barriga!",Math.max(F.g,.04),"mala"]];
+  if(!PROPIO()) stats.push(["🚴","Piernas",pct(F.p)+" %",F.p,""]);
+  const chips=P.mejoras.filter(m=>!m.record).map(m=>`📈 +${fmtKg(Math.round(m.kg*2)/2)} kg ${LIFT[m.key].t.toLowerCase()}`);
   return `<div class="card crasher" style="--crc:${C.c}">
-    <div class="cr-av">${crSVG(est, nv, "cr")}</div>
-    <div class="cr-txt">
-      <div class="cr-eti">${C.ico} ${C.t}</div>
-      <div class="cr-nv">Tu Crasher · <b>Nivel ${nv}</b> ${nom}</div>
+    <div class="cr-stage">${crSVG(est,F,nv,"cr")}<div class="cr-tag nv">Nivel ${nv} · <b>${nom}</b></div><div class="cr-tag est">${C.ico} ${C.t}</div></div>
+    <div class="cr-in">
       <div class="cr-frase">${esc(frase)}</div>
+      <div class="cr-stats">${stats.map(([i,n,v,x,cl])=>`<div class="cr-stat ${cl}"><span>${i} ${n}</span><b>${v}</b><i><u style="width:${Math.max(4,pct(x))}%"></u></i></div>`).join("")}</div>
       <div class="cr-xp" title="Progreso hacia el siguiente nivel"><i style="width:${Math.max(4,pc)}%"></i></div>
-      <div class="cr-sig">${nv>=5?"Nivel máximo: a defender el título":`${pc} % hacia ${CR_NIV[nv][0]}`}</div>
+      <div class="cr-sig">${nv>=5?"Nivel máximo: a defender el título":`${pc} % hacia ${CR_NIV[nv][0]}`}${F.plan?` · ${F.hechas} de ${F.plan} sesiones en 10 días`:""}</div>
       ${chips.length?`<div class="cr-chips">${chips.map(x=>`<span>${x}</span>`).join("")}</div>`:""}
+      <details class="cr-info"><summary>¿Cómo cambia tu Crasher?</summary>
+        <p class="small muted"><b>La escena</b> cambia cada día según cómo estás: enfermo, de viaje, semáforo, descarga, récord… o con sesiones sin hacer (🍩).
+        <b>Su cuerpo</b> refleja tu trabajo: 💪 músculo = lo que ha subido tu fuerza hacia tus objetivos · 🍩 tripa = sesiones de fuerza${PROPIO()?"":" y bici"} sin hacer en los últimos 10 días (los 3 últimos cuentan más): si cumples, sale la tableta${PROPIO()?"":" · 🚴 piernas = bici hecha de la prevista en 4 semanas"}.
+        <b>El nivel</b> (barba, cinturón, casco, capa y aura) sube con la media de fuerza${PROPIO()?"":" y bici"}.</p>
+        <div class="cr-niveles">${CR_NIV.map(([n,l],k)=>`<div class="${k+1===nv?"on":k+1<nv?"ok":""}"><b>${k+1}</b> ${n}<span>${l}</span></div>`).join("")}</div>
+      </details>
     </div>
-    <details class="cr-info"><summary>¿Qué es tu Crasher y cómo sube de nivel?</summary>
-      <p class="small muted">Tu Crasher cambia cada día según cómo estás (enfermo, de viaje, semáforo, descarga o un récord nuevo) y sube de nivel con tu progreso: <b>fuerza</b> = lo que ha subido tu máximo estimado hacia tus objetivos · ${PROPIO()?"":"<b>bici</b> = sesiones de bici hechas de las previstas en las últimas 4 semanas · "}la media de las dos marca el nivel.</p>
-      <div class="cr-niveles">${CR_NIV.map(([n,l],k)=>`<div class="${k+1===nv?"on":k+1<nv?"ok":""}"><b>${k+1}</b> ${n}<span>${l}</span></div>`).join("")}</div>
-    </details>
   </div>`;
 }
 function vSemana(){

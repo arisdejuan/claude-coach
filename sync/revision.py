@@ -20,7 +20,7 @@ Formato de nota.json:
   "ajustes": ["Ajuste 1", "Ajuste 2"],                 # opcional, lista corta
   "objetivoSemana": "Objetivo de la semana que empieza", # opcional
   "objetivoMes": "…",                                   # opcional
-  "semana_siguiente": {"dias": [["fa","z2"],["s1"],["pil"],["fb"],["s2"],["larga"],["com"]]}  # opcional
+  "semana_siguiente": {"dias": [["fa","z2"],["s1"],[],["fb"],["s2"],["larga"],["com"]]}  # opcional
 }
 Formato de parte.json (parte diario, ver PARTE.md):
 {
@@ -31,7 +31,7 @@ Formato de parte.json (parte diario, ver PARTE.md):
 Los días ya pasados de semana_actual no se tocan (se conservan como estaban).
 
 Ids válidos de sesión: fa, fb (fuerza), s1, s2 (rodillo series), z2 (rodillo Z2 opcional),
-pil (pilates), larga (salida larga), com (comodín).
+pil (pilates, solo si el atleta lo pide), larga (salida larga), com (comodín). Un día libre = lista vacía [].
 """
 import datetime as dt
 import json
@@ -148,7 +148,7 @@ def datos():
         "hoy": hoy.isoformat(),
         "lunes_esta_semana": L.isoformat(),
         "lunes_semana_siguiente": (L + dt.timedelta(days=7)).isoformat(),
-        "nota": "Semanas: si no hay fila, se usa la semana tipo (fa,s1,pil,fb,s2,larga,com con z2 el día de fa). "
+        "nota": "Semanas: si no hay fila, se usa la semana tipo (fa,s1,[libre],fb,s2,larga,com con z2 el día de fa; el miércoles queda libre para que el atleta coloque lo que haga falta). "
                 "registros: feedback (rpe, cumpl, com), checkin (piernas y tobillo/rodilla de 1 a 5: 1 = molestan/cargadas, 5 = perfectos), pesos reales, rpeEj, sets. "
                 "actividades: carga = TSS estimado; raw.detalle (salidas en bici) = vueltas [{s segundos, w vatios, fc pulso medio, "
                 "fcmax}], bloques de trabajo (≥88 % FTP) [{reps, s, w, fc, fc_ini, fc_fin}], desacople % (Pa:HR, deriva del pulso "
@@ -207,7 +207,7 @@ def guardar_nota(ruta):
         print("Semana", sig, "reorganizada:", dias)
 
 
-DEF_DIAS = [["fa", "z2"], ["s1"], ["pil"], ["fb"], ["s2"], ["larga"], ["com"]]
+DEF_DIAS = [["fa", "z2"], ["s1"], [], ["fb"], ["s2"], ["larga"], ["com"]]
 
 
 def dias_semana(uid, L):
@@ -216,7 +216,7 @@ def dias_semana(uid, L):
     d = (previa[0]["datos"] if previa else {}) or {}
     if d.get("dias"):
         return d["dias"], d
-    orden = d.get("orden") or [x[0] for x in DEF_DIAS]
+    orden = d.get("orden") or [x[0] if x else None for x in DEF_DIAS]
     seg = d.get("segunda") or [("z2" if i == orden.index("fa") else None) if "fa" in orden else None for i in range(7)]
     return [[x for x in (orden[i], seg[i]) if x] for i in range(7)], d
 

@@ -194,6 +194,42 @@ nav button.on{color:var(--accent)}
 .escala-txt{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:4px}
 .explica summary{color:var(--accent2);cursor:pointer;font-weight:600}
 .explica p{margin:8px 0}
+/* Tu Crasher (muñeco de la semana) */
+.crasher{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 0% 0%, color-mix(in srgb,var(--crc) 20%, transparent), transparent 62%), var(--card);
+  border-color:color-mix(in srgb,var(--crc) 45%, var(--line))}
+.cr-av{width:118px;height:118px;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%, color-mix(in srgb,var(--crc) 32%, #10141b), #0b0e13 78%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crc) 40%, transparent), 0 6px 18px -8px var(--crc)}
+.cr-svg{width:100%;height:100%;display:block}
+.cr-eti{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--crc)}
+.cr-nv{font-size:14px;margin:3px 0 5px;color:var(--muted)} .cr-nv b{color:var(--text)}
+.cr-frase{font-size:13.5px;line-height:1.35}
+.cr-xp{height:7px;border-radius:99px;background:var(--card2);margin:9px 0 3px;overflow:hidden}
+.cr-xp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--crc),color-mix(in srgb,var(--crc) 40%, #fff))}
+.cr-sig{font-size:11.5px;color:var(--muted)}
+.cr-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cr-chips span{font-size:11.5px;background:var(--card2);border-radius:99px;padding:3px 8px}
+.cr-info{grid-column:1/-1} .cr-info summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.cr-niveles{display:grid;gap:4px;margin-top:6px}
+.cr-niveles div{font-size:12.5px;padding:6px 9px;border-radius:9px;background:var(--card2);color:var(--muted)}
+.cr-niveles div b{color:var(--text);margin-right:4px} .cr-niveles div span{display:block;font-size:11.5px;opacity:.85}
+.cr-niveles div.on{box-shadow:inset 0 0 0 1.5px var(--crc);color:var(--text)} .cr-niveles div.ok{opacity:.7}
+.cr-svg *{transform-box:view-box}
+.cr-cuerpo{animation:crFlota 3.2s ease-in-out infinite} @keyframes crFlota{50%{transform:translateY(-2px)}}
+.cr-rayo{animation:crRayo 1.7s infinite} .cr-rayo.r2{animation-delay:.55s} .cr-rayo.r3{animation-delay:1.1s}
+@keyframes crRayo{0%,58%,100%{opacity:1} 68%{opacity:.1} 78%{opacity:1} 86%{opacity:.35}}
+.cr-vapor{animation:crVapor 2.4s ease-in-out infinite} @keyframes crVapor{0%{opacity:0;transform:translateY(3px)} 50%{opacity:1} 100%{opacity:0;transform:translateY(-4px)}}
+.cr-conf{animation:crConf 2.6s ease-in-out infinite} @keyframes crConf{50%{transform:translateY(6px);opacity:.55}}
+.cr-ecg{stroke-dasharray:90 160;animation:crEcg 2.2s linear infinite} @keyframes crEcg{from{stroke-dashoffset:250} to{stroke-dashoffset:0}}
+.cr-bat{animation:crParpadeo 1.3s steps(2) infinite} @keyframes crParpadeo{50%{opacity:.3}}
+.cr-nivelbat{transform-origin:65px 20px;animation:crCarga 2.6s ease-in-out infinite} @keyframes crCarga{0%{transform:scaleX(.15)} 100%{transform:scaleX(1)}}
+.cr-z{animation:crZ 2.6s ease-in-out infinite} .cr-z.z2{animation-delay:.9s} @keyframes crZ{0%{opacity:0;transform:translate(0,4px)} 50%{opacity:1} 100%{opacity:0;transform:translate(6px,-6px)}}
+.cr-nieve{animation:crNieve 3s linear infinite} @keyframes crNieve{from{transform:translateY(-6px);opacity:0} 30%{opacity:1} to{transform:translateY(34px);opacity:0}}
+.cr-mece{transform-origin:80px 60px;animation:crMece 4s ease-in-out infinite} @keyframes crMece{50%{transform:rotate(2.5deg)}}
+.cr-aura{transform-origin:80px 88px;animation:crAura 3s ease-in-out infinite} @keyframes crAura{50%{opacity:.55;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.crasher *{animation:none!important}}
+.pill.nuevo{background:#3dd6c622;color:var(--accent2);font-size:11px;padding:2px 7px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -1093,12 +1129,228 @@ function vBici(s,f,sinBoton){
     + (estado?`<p class="muted small" style="margin:6px 0 0;text-align:center">${estado}</p>`:"");
 }
 const mismoDia = l => l.some(x=>x.tipo==="fuerza"&&x.int!=="baja") && l.some(x=>x.tipo==="bici"&&x.int==="alta");
+/* ---------- Tu Crasher: el muñeco de la semana ----------
+   Cambia con cómo estás hoy (enfermo, de viaje, semáforo, semana de descarga, récord…) y sube de nivel con tu progreso:
+   fuerza = avance del máximo estimado hacia tus objetivos · bici = sesiones de bici hechas de las previstas (últimos 28 días). */
+const CR_NIV=[["Escudero","Aprendiendo a sujetar el martillo"],["Guerrero","Barba y cinturón: ya te respetan en el rack"],
+  ["Vikingo","Casco con cuernos y constancia de hierro"],["Berserker","Capa al viento: imparable (con cabeza)"],["Leyenda del Valhalla","Los dioses toman notas"]];
+const CR_UMB=[0,0.2,0.4,0.6,0.8,1];
+const CR={
+  hospital:{t:"Modo hospital", ico:"🏥", c:"#5aa8ff", f:["Aquí no se entrena: se cura. El martillo puede esperar.","Sopa, mantita y cero vatios. Un día de reposo no cuesta nada; una recaída, semanas."]},
+  convaleciente:{t:"Volviendo con calma", ico:"🧣", c:"#3dd6c6", f:["Bufanda, té y vuelta suave: el martillo pesa más estos días.","Primero volumen tranquilo; los rayos vuelven solos."]},
+  viaje:{t:"De viaje", ico:"🧳", c:"#5aa8ff", f:["Maleta lista: el plan viaja contigo, en versión hotel.","Fuera de casa también se suma. Lo justo, sin heroicidades."]},
+  vacas:{t:"Vacaciones", ico:"🏖", c:"#f4b740", f:["Hasta los dioses nórdicos descansan.","Desconectar también construye forma. Crema solar y a disfrutar."]},
+  esqui:{t:"Modo esquí", ico:"⛷", c:"#9fd3ff", f:["Rodillas contentas y tobillo con cariño. ¡A por la primera bajada!","Calienta tobillo y cadera antes del primer telesilla."]},
+  agotado:{t:"Batería baja", ico:"🪫", c:"#ff5a5a", f:["Batería al 12 %. Hoy toca enchufarse al sofá.","El cuerpo pide pausa: hoy suave y mañana más fuerte."]},
+  record:{t:"¡Nuevo máximo!", ico:"👑", c:"#f4c542", f:["{lift}: ~{kg} kg estimados. El rack pide clemencia.","{lift} en ~{kg} kg. Se celebra… con la siguiente sesión."]},
+  descarga:{t:"Modo recarga", ico:"🔋", c:"#3ecf72", f:["Semana de descarga: el músculo crece en la hamaca.","Menos volumen, más asimilación. Recargando el martillo."]},
+  ambar:{t:"A medio gas", ico:"☕", c:"#f4b740", f:["Café, técnica limpia y a casa. Hoy no se buscan récords.","Día de hacer lo justo y hacerlo bien."]},
+  thor:{t:"Modo Thor", ico:"⚡", c:"#b388ff", f:["Hoy levantas el martillo. Rayos sí, locuras no: cumple el plan.","Cuerpo a tope: que tiemble el rack (a RPE 8)."]},
+  normal:{t:"En ruta", ico:"🛠", c:"#ff6a3d", f:["Día normal, trabajo serio: así se forjan los martillos.","Constancia aburrida, resultados espectaculares."]}
+};
+function crProgreso(){
+  const ps=[], mejoras=[], hace7=iso(masDias(HOYD,-7));
+  Object.keys(LIFT).forEach(key=>{
+    const obj=num((A.objetivos||{})[key]), ficha=num((A.rm||{})[key]); if(obj==null||ficha==null) return;
+    const es=estimaciones(key), ult=es.slice(-3), m=ult.length?ult.reduce((a,b)=>b.e1>a.e1?b:a):null;
+    const act=m?m.e1:ficha, ini=(es.length?es[0].e1:ficha)-2.5;
+    ps.push(obj>ini?Math.max(0,Math.min(1,(act-ini)/(obj-ini))):1);
+    const u=es[es.length-1];
+    if(u && u.f>=hace7){   // récord: supera tu ficha y todo lo anterior · mejora: +1 % sobre la vez anterior
+      const antes=es.slice(0,-1).map(x=>x.e1);
+      if(u.e1>Math.max(ficha,...antes)) mejoras.push({key, kg:u.e1, record:true});
+      else if(antes.length && u.e1>=antes[antes.length-1]*1.01) mejoras.push({key, kg:u.e1-antes[antes.length-1], record:false});
+    }
+  });
+  let plan=0, hechas=0; const ini=PROPIO()?(A.plan.inicio||""):(A.bloques[0][1]);
+  if(!PROPIO()) for(let k=1;k<=28;k++){ const D=masDias(HOYD,-k), f=iso(D); if(f<ini) break;
+    sesionesFecha(D).filter(x=>x.tipo==="bici"&&!x.opcional).forEach(x=>{ plan++; if(hechaSes(f,x)) hechas++; }); }
+  const fz=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null, bc=plan?hechas/plan:null;
+  const partes=[fz,bc].filter(x=>x!=null), xp=partes.length?partes.reduce((a,b)=>a+b,0)/partes.length:0;
+  const nv=Math.min(5, 1+CR_UMB.slice(1,5).filter(u=>xp>=u).length);
+  return {fz, bc, plan, hechas, xp, nv, mejoras};
+}
+function crEstado(P){
+  const f=iso(HOYD), au=ausenciaDe(f), st=sintomas(HOYD), sem=semaforo(HOY);
+  if((au&&au.tipo==="enfermo") || (st&&st.nivel===2)) return "hospital";
+  if(vueltaEnfermo(f) || (st&&st.nivel===1)) return "convaleciente";
+  if(au) return au.tipo==="vacas"?"vacas" : au.tipo==="esqui"?"esqui" : "viaje";
+  if(sem.nivel>=2) return "agotado";
+  if(P.mejoras.some(m=>m.record)) return "record";
+  if(bloqueDe(LUNES).descarga) return "descarga";
+  if(sem.nivel===1) return "ambar";
+  const c=(REG[f]||{}).checkin||{}, hv=vfcEstado(HOYD), o=OURA[f];
+  return (hv&&hv.z>=0) || (o&&o.readiness>=85) || c.piernas>=4 ? "thor" : "normal";
+}
+/* Dibujo (SVG propio). est = estado · nv = nivel 1-5: barba y cinturón (2), casco con cuernos (3), capa (4), aura dorada (5) */
+function crSVG(est, nv, u){
+  const S="#f3c7a1", S2="#d9a27c", J="#ff6a3d", P="#2b3442", B="#7a4a2a", K="#1d232c", T="#3dd6c6";
+  const sw=21+nv*2.2, aw=8+nv*.9, cx=80, cy=55;
+  const pt=a=>a.map(p=>p.join(",")).join(" ");
+  const brazo=(a)=>{ const [s,e]=a, m=[s[0]+(e[0]-s[0])*.35, s[1]+(e[1]-s[1])*.35], h=a[a.length-1];
+    return `<polyline points="${pt(a)}" fill="none" stroke="${S}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="${s[0]}" y1="${s[1]}" x2="${m[0]}" y2="${m[1]}" stroke="${J}" stroke-width="${aw+2}" stroke-linecap="round"/>
+      <circle cx="${h[0]}" cy="${h[1]}" r="${aw/2+1.6}" fill="${S}"/>`; };
+  const ojos={
+    feliz:(x,y)=>`<circle cx="${x-7}" cy="${y+1}" r="2.6" fill="${K}"/><circle cx="${x+7}" cy="${y+1}" r="2.6" fill="${K}"/><circle cx="${x-6.2}" cy="${y}" r=".9" fill="#fff"/><circle cx="${x+7.8}" cy="${y}" r=".9" fill="#fff"/>`,
+    decidido:(x,y)=>ojos.feliz(x,y)+`<path d="M${x-12} ${y-6} L${x-3} ${y-3} M${x+12} ${y-6} L${x+3} ${y-3}" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/>`,
+    cansado:(x,y)=>`<path d="M${x-10} ${y+1} q3 2.6 6 0 M${x+4} ${y+1} q3 2.6 6 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${x-10} ${y-4} l6 1 M${x+10} ${y-4} l-6 1" stroke="${B}" stroke-width="2" stroke-linecap="round"/>`,
+    gafas:(x,y)=>`<rect x="${x-15}" y="${y-3}" width="12" height="8" rx="3" fill="${K}"/><rect x="${x+3}" y="${y-3}" width="12" height="8" rx="3" fill="${K}"/><path d="M${x-3} ${y} h6" stroke="${K}" stroke-width="2"/><path d="M${x-13} ${y-1} l4 0" stroke="#fff" stroke-width="1.2" opacity=".6"/>`,
+    gafasSki:(x,y)=>`<path d="M${x-19} ${y-1} h38" stroke="${K}" stroke-width="4"/><rect x="${x-14}" y="${y-5}" width="28" height="11" rx="5" fill="url(#${u}sk)" stroke="${K}" stroke-width="1.5"/>`
+  };
+  const bocas={
+    sonrisa:(x,y)=>`<path d="M${x-7} ${y+9} Q${x} ${y+15} ${x+7} ${y+9}" stroke="${nv>=2?"#f3e3d3":K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    grande:(x,y)=>`<path d="M${x-8} ${y+8} Q${x} ${y+18} ${x+8} ${y+8} Z" fill="#fff" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`,
+    plana:(x,y)=>`<path d="M${x-5} ${y+11} q5 -2 10 0" stroke="${nv>=2?"#f3e3d3":K}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+  };
+  const cabeza=(x,y,o,b,extra="",casco=nv>=3)=>`<g>
+    <circle cx="${x-18.5}" cy="${y+2}" r="4" fill="${S2}"/><circle cx="${x+18.5}" cy="${y+2}" r="4" fill="${S2}"/>
+    <circle cx="${x}" cy="${y}" r="19" fill="${S}"/>
+    ${nv>=2?`<path d="M${x-18} ${y+3} Q${x-16} ${y+27} ${x} ${y+29} Q${x+16} ${y+27} ${x+18} ${y+3} Q${x+11} ${y+13} ${x} ${y+12} Q${x-11} ${y+13} ${x-18} ${y+3}Z" fill="${B}"/>`:""}
+    ${!casco?`<path d="M${x-19} ${y-1} Q${x-18} ${y-22} ${x} ${y-21} Q${x+18} ${y-22} ${x+19} ${y-1} Q${x+9} ${y-12} ${x-3} ${y-10} Q${x-13} ${y-9} ${x-19} ${y-1}Z" fill="${B}"/>`:""}
+    ${ojos[o](x,y)}${bocas[b](x,y)}
+    ${casco?`<path d="M${x-17} ${y-12} Q${x-33} ${y-15} ${x-33} ${y-34} Q${x-25} ${y-21} ${x-14} ${y-19}Z M${x+17} ${y-12} Q${x+33} ${y-15} ${x+33} ${y-34} Q${x+25} ${y-21} ${x+14} ${y-19}Z" fill="#efe3c8" stroke="#c9b48a" stroke-width="1"/>
+      <path d="M${x-21} ${y-2} Q${x-21} ${y-26} ${x} ${y-26} Q${x+21} ${y-26} ${x+21} ${y-2}Z" fill="url(#${u}st)"/>
+      <rect x="${x-21.5}" y="${y-5}" width="43" height="6" rx="2" fill="#8b97a8"/><rect x="${x-2}" y="${y-4}" width="4" height="12" rx="2" fill="#8b97a8"/>
+      <circle cx="${x-14}" cy="${y-2}" r="1.2" fill="#e6ebf2"/><circle cx="${x+14}" cy="${y-2}" r="1.2" fill="#e6ebf2"/>`:""}
+    ${extra}</g>`;
+  const martillo=(x,y,rot=0,s=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <rect x="-3" y="-4" width="6" height="34" rx="2.5" fill="#6b4126"/><path d="M-3 4 l6 3 M-3 10 l6 3 M-3 16 l6 3 M-3 22 l6 3" stroke="#4a2c18" stroke-width="1.4"/>
+    <rect x="-19" y="-24" width="38" height="21" rx="3.5" fill="url(#${u}st)" stroke="#6f7b8c" stroke-width="1.2"/>
+    <path d="M-13 -21 v15 M13 -21 v15 M0 -19 l4 5.5 l-4 5.5 l-4 -5.5z" stroke="#7f8a9b" stroke-width="1.4" fill="none"/>
+    <circle cx="0" cy="33" r="3.2" fill="#6b4126"/></g>`;
+  const rayo=(x,y,s=1,cl="cr-rayo")=>`<path class="${cl}" transform="translate(${x} ${y}) scale(${s})" d="M0 0 L-7 13 L-1 13 L-6 26 L9 8 L2 8 L7 0Z" fill="#ffe066" stroke="#fff6c2" stroke-width=".8"/>`;
+  const taza=(x,y,c="#fff",l="#c77d45")=>`<g><path class="cr-vapor" d="M${x-3} ${y-14} q-3 -4 0 -8 M${x+3} ${y-14} q3 -4 0 -8" stroke="#ffffffaa" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="${x-7}" y="${y-11}" width="14" height="14" rx="3" fill="${c}"/><path d="M${x+7} ${y-7} q6 0 6 4 q0 4 -6 4" stroke="${c}" stroke-width="2.4" fill="none"/><rect x="${x-5.5}" y="${y-9.5}" width="11" height="3" rx="1.5" fill="${l}"/></g>`;
+  // cuerpo de pie
+  const L=[cx-sw+5,89], R=[cx+sw-5,89];
+  const pose={
+    abajo:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+7,105],[R[0]+5,119]]],
+    thor:[[L,[L[0]-11,103],[L[0]+3,113]],[R,[R[0]+13,76],[R[0]+15,57]]],
+    arriba:[[L,[L[0]-13,72],[L[0]-17,51]],[R,[R[0]+13,72],[R[0]+17,51]]],
+    taza:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+7,107],[R[0]-9,103]]],
+    maleta:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+7,106],[R[0]+9,121]]],
+    apoyo:[[L,[L[0]-7,105],[L[0]-5,119]],[R,[R[0]+11,100],[114,101]]]
+  };
+  const dePie=(p,o,b,{detras="",delante="",cabezaExtra="",cuello=""}={})=>`
+    ${nv>=4?`<path d="M${cx-sw+2} 86 Q${cx} 78 ${cx+sw-2} 86 L${cx+sw+12} 140 Q${cx} 147 ${cx-sw-12} 140Z" fill="#a3263a"/><path d="M${cx-sw-6} 120 L${cx-sw-12} 140" stroke="#7d1a2b" stroke-width="2"/>`:""}
+    ${detras}
+    <ellipse cx="${cx}" cy="151" rx="${sw+10}" ry="4.5" fill="#000" opacity=".28"/>
+    <rect x="${cx-11}" y="128" width="9" height="18" rx="4" fill="${S}"/><rect x="${cx+2}" y="128" width="9" height="18" rx="4" fill="${S}"/>
+    <path d="M${cx-15} 150 q0 -7 8 -6 l5 0 q2 6 -1 6Z M${cx+15} 150 q0 -7 -8 -6 l-5 0 q-2 6 1 6Z" fill="${T}"/>
+    <path d="M${cx-sw+6} 118 L${cx+sw-6} 118 L${cx+sw-8} 132 L${cx+2} 132 L${cx} 127 L${cx-2} 132 L${cx-sw+8} 132Z" fill="${P}"/>
+    <rect x="${cx-5}" y="70" width="10" height="12" rx="3" fill="${S2}"/>
+    <path d="M${cx-sw} 86 Q${cx} 77 ${cx+sw} 86 L${cx+sw-6} 121 Q${cx} 126 ${cx-sw+6} 121Z" fill="${J}"/>
+    <path d="M${cx-sw+2} 97 Q${cx} 101 ${cx+sw-2} 97" stroke="${T}" stroke-width="3" fill="none"/>
+    <path d="M${cx-3} 103 l-4 8 h4 l-2 7 l7 -10 h-4 l2 -5z" fill="#fff" opacity=".9"/>
+    ${nv>=2?`<rect x="${cx-sw+6}" y="113" width="${2*(sw-6)}" height="8" rx="2" fill="#5a3a22"/><rect x="${cx-4}" y="112.5" width="8" height="9" rx="1.5" fill="none" stroke="#f4c542" stroke-width="2"/>`:""}
+    ${cuello}
+    ${pose[p].map(brazo).join("")}
+    ${cabeza(cx,cy,o,b,cabezaExtra)}
+    ${delante}`;
+  const corona=`<path d="M${cx-14} ${cy-(nv>=3?30:21)} l4 -13 l6 8 l4 -11 l4 11 l6 -8 l4 13Z" fill="#f4c542" stroke="#c99a1c" stroke-width="1"/><circle cx="${cx}" cy="${cy-(nv>=3?40:31)}" r="1.8" fill="#ff5a5a"/>`;
+  const confeti=[[22,30,"#ff6a3d"],[136,26,"#3dd6c6"],[30,70,"#f4c542"],[132,66,"#b388ff"],[18,110,"#3ecf72"],[142,104,"#ff6a3d"],[48,18,"#5aa8ff"],[112,14,"#f4c542"]]
+    .map(([x,y,c],i)=>`<g class="cr-conf" style="animation-delay:${i*.18}s"><rect x="${x}" y="${y}" width="5" height="9" rx="1.5" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/></g>`).join("");
+  const bufanda=`<path d="M${cx-23} 79 Q${cx} 90 ${cx+23} 79 L${cx+24} 88 Q${cx} 100 ${cx-24} 88Z" fill="#ff5a5a"/><path d="M${cx+10} 90 l5 22 l-8 1.5 l-3 -22Z" fill="#e84848"/><path d="M${cx-16} 84 v8 M${cx-6} 87 v8 M${cx+4} 87 v8 M${cx+14} 84 v8 M${cx+7} 104 l8 -1" stroke="#fff" stroke-width="2.2"/>`;
+  let fondo="", escena="";
+  if(est==="thor"){
+    fondo=`<circle cx="80" cy="70" r="62" fill="url(#${u}gl)"/>`;
+    escena=dePie("thor","decidido","grande",{delante:`${martillo(R[0]+15,57,12,1.05)}${rayo(R[0]+28,8,1,"cr-rayo")}${rayo(R[0]-6,4,.75,"cr-rayo r2")}${rayo(30,40,.7,"cr-rayo r3")}`});
+  } else if(est==="record"){
+    fondo=`<circle cx="80" cy="70" r="62" fill="url(#${u}gl)"/>${confeti}`;
+    escena=dePie("arriba","feliz","grande",{cabezaExtra:corona});
+  } else if(est==="normal"){
+    escena=dePie("apoyo","feliz","sonrisa",{delante:martillo(114,128,180,.95)});
+  } else if(est==="ambar"){
+    escena=dePie("taza","cansado","sonrisa",{delante:taza(R[0]-9,103)});
+  } else if(est==="convaleciente"){
+    escena=dePie("taza","cansado","plana",{cuello:bufanda, delante:taza(R[0]-9,103,"#e8f4ff","#9bd18a")});
+  } else if(est==="viaje"){
+    escena=dePie("maleta","gafas","sonrisa",{delante:`<rect x="${R[0]+1}" y="120" width="26" height="24" rx="4" fill="#5aa8ff"/><rect x="${R[0]+8}" y="115" width="12" height="6" rx="2" fill="none" stroke="#2e6db3" stroke-width="2.4"/><circle cx="${R[0]+9}" cy="131" r="4" fill="#f4c542"/><rect x="${R[0]+15}" y="127" width="8" height="7" rx="1.5" fill="#ff6a3d"/>`});
+  } else if(est==="vacas"){
+    fondo=`<circle cx="128" cy="34" r="15" fill="#ffd36e"/><circle cx="128" cy="34" r="22" fill="#ffd36e" opacity=".2"/>`;
+    { const x=R[0]-9, y=101;
+    escena=dePie("taza","gafas","grande",{delante:`<g><path d="M${x+2} ${y-12} l7 -12" stroke="#fff" stroke-width="1.6"/><path d="M${x+3} ${y-21} q7 -9 14 1z" fill="#3ecf72"/><path d="M${x+3} ${y-21} q7 -9 14 1" stroke="#2aa35a" stroke-width="1" fill="none"/>
+      <path d="M${x-9} ${y-12} L${x+9} ${y-12} L${x+1} ${y-3} L${x+1} ${y+5} L${x+5} ${y+6.5} L${x-5} ${y+6.5} L${x-1} ${y+5} L${x-1} ${y-3}Z" fill="#ffffffd9"/>
+      <path d="M${x-7} ${y-10.5} L${x+7} ${y-10.5} L${x+1} ${y-4.5} L${x-1} ${y-4.5}Z" fill="#ff6a3d"/><circle cx="${x-6}" cy="${y-12}" r="2.4" fill="#ffd36e"/></g>`}); }
+  } else if(est==="esqui"){
+    fondo=`<path d="M0 150 L42 96 L70 126 L104 82 L160 150Z" fill="#e8f1fb" opacity=".25"/>`+[[24,30],[58,16],[118,22],[140,54],[36,74]].map(([x,y],i)=>`<circle class="cr-nieve" style="animation-delay:${i*.5}s" cx="${x}" cy="${y}" r="2.2" fill="#fff"/>`).join("");
+    escena=dePie("abajo","gafasSki","sonrisa",{detras:`<rect x="${cx-4}" y="40" width="7" height="116" rx="3.5" fill="#ff6a3d" transform="rotate(-24 ${cx} 98)"/><rect x="${cx-4}" y="40" width="7" height="116" rx="3.5" fill="#3dd6c6" transform="rotate(24 ${cx} 98)"/>`});
+  } else if(est==="hospital"){
+    fondo=`<circle cx="26" cy="28" r="12" fill="#fff" opacity=".9"/><path d="M22 28 h8 M26 24 v8" stroke="#ff5a5a" stroke-width="3.4" stroke-linecap="round"/>
+      <polyline class="cr-ecg" points="44,30 70,30 75,20 80,40 85,26 89,30 118,30" fill="none" stroke="#3ecf72" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const hx=44, hy=86;
+    escena=`<line x1="146" y1="42" x2="146" y2="138" stroke="#9aa4b2" stroke-width="3"/><path d="M138 138 h16" stroke="#9aa4b2" stroke-width="3" stroke-linecap="round"/>
+      <rect x="137" y="40" width="18" height="24" rx="5" fill="#d6ecff" stroke="#9cc4ff"/><path d="M146 64 Q146 96 96 98" stroke="#cfe3fb" stroke-width="2" fill="none"/>
+      ${nv>=3?`<g transform="translate(146 36) scale(.5)"><path d="M-17 -12 Q-33 -15 -33 -34 Q-25 -21 -14 -19Z M17 -12 Q33 -15 33 -34 Q25 -21 14 -19Z" fill="#efe3c8"/><path d="M-21 -2 Q-21 -26 0 -26 Q21 -26 21 -2Z" fill="url(#${u}st)"/></g>`:""}
+      <rect x="14" y="74" width="9" height="66" rx="3" fill="#dfe7f1"/><rect x="132" y="98" width="7" height="42" rx="3" fill="#dfe7f1"/>
+      <rect x="16" y="104" width="122" height="16" rx="5" fill="#fff"/><rect x="16" y="118" width="122" height="5" fill="#c9d4e2"/>
+      <ellipse cx="40" cy="100" rx="18" ry="8" fill="#fff" stroke="#e3e9f1"/>
+      ${martillo(122,130,-62,.6)}
+      ${cabeza(hx,hy,"cansado","plana",`<circle cx="${hx-11}" cy="${hy+7}" r="3.6" fill="#ff7b7b" opacity=".55"/><circle cx="${hx+11}" cy="${hy+7}" r="3.6" fill="#ff7b7b" opacity=".55"/>
+        <path d="M${hx-12} ${hy-17} q12 -9 24 0 q-2 6 -12 6 q-10 0 -12 -6z" fill="#7cc0ff" opacity=".95"/>
+        <g transform="rotate(-18 ${hx+3} ${hy+12})"><rect x="${hx+3}" y="${hy+10.5}" width="20" height="3.4" rx="1.7" fill="#eef4fb" stroke="#b9c6d6" stroke-width=".6"/><circle cx="${hx+23}" cy="${hy+12.2}" r="2.6" fill="#ff5a5a"/></g>`, false)}
+      <path d="M60 99 Q96 88 136 98 L136 114 L60 114Z" fill="#8fbaf5"/><path d="M70 96 L70 114 M90 92 L90 114 M110 92 L110 114" stroke="#7aa6e6" stroke-width="2"/>
+      ${brazo([[66,104],[80,103],[94,99]])}`;
+  } else if(est==="agotado"){
+    fondo=`<g class="cr-bat"><rect x="62" y="12" width="34" height="16" rx="3" fill="none" stroke="#ff5a5a" stroke-width="2.4"/><rect x="96" y="17" width="3.5" height="6" rx="1" fill="#ff5a5a"/><rect x="65" y="15" width="6" height="10" rx="1.5" fill="#ff5a5a"/></g>
+      <text class="cr-z" x="112" y="46" fill="#9aa4b2" font-size="12" font-weight="700">z</text><text class="cr-z z2" x="120" y="36" fill="#9aa4b2" font-size="9" font-weight="700">z</text>`;
+    escena=`<rect x="14" y="78" width="132" height="40" rx="14" fill="#4b5568"/><rect x="10" y="98" width="20" height="38" rx="8" fill="#56627a"/><rect x="130" y="98" width="20" height="38" rx="8" fill="#56627a"/>
+      <rect x="24" y="112" width="112" height="22" rx="7" fill="#5f6b83"/><path d="M28 140 v6 M132 140 v6" stroke="#3a4352" stroke-width="4" stroke-linecap="round"/>
+      <path d="M${cx-sw+4} 92 Q${cx} 84 ${cx+sw-4} 92 L${cx+sw-6} 118 L${cx-sw+6} 118Z" fill="${J}"/>
+      ${brazo([[cx-sw+7,96],[cx-sw-4,108],[cx-sw-10,116]])}
+      <g transform="rotate(14 80 64)">${cabeza(cx,cy+12,"cansado","plana")}</g>
+      <path d="M40 112 Q80 100 120 112 L124 132 L36 132Z" fill="#9aa4b2"/><path d="M48 112 l4 20 M64 106 l3 26 M80 104 l0 28 M96 106 l-3 26 M112 112 l-4 20" stroke="#8a94a3" stroke-width="1.6"/>`;
+  } else if(est==="descarga"){
+    fondo=`<g class="cr-carga"><rect x="62" y="12" width="34" height="16" rx="3" fill="none" stroke="#3ecf72" stroke-width="2.4"/><rect x="96" y="17" width="3.5" height="6" rx="1" fill="#3ecf72"/>
+      <rect class="cr-nivelbat" x="65" y="15" width="28" height="10" rx="1.5" fill="#3ecf72"/><path d="M80 14 l-5 8 h4 l-2 6 l6 -9 h-4 l2 -5z" fill="#0e1116"/></g>`;
+    escena=`<path d="M22 150 L26 58 M138 150 L134 58" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
+      <path d="M26 62 Q30 48 18 40 M26 62 Q38 50 46 54 M134 62 Q130 48 142 40 M134 62 Q122 50 114 54" stroke="#3ecf72" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="cr-mece">
+      ${cabeza(54,88,"gafas","sonrisa","",false)}
+      ${brazo([[64,104],[56,96],[48,92]])}
+      <path d="M26 68 Q80 138 134 68 Q120 112 80 116 Q40 112 26 68Z" fill="#ff6a3d"/><path d="M30 74 Q80 132 130 74" stroke="#ffd36e" stroke-width="3" fill="none"/><path d="M36 84 Q80 126 124 84" stroke="#3dd6c6" stroke-width="3" fill="none"/>
+      <path d="M104 96 q8 -6 14 -2 l-2 6 q-6 -2 -12 2z" fill="${S}"/></g>`;
+  }
+  return `<svg viewBox="0 0 160 160" role="img" aria-label="${CR[est].t}, nivel ${nv}" class="cr-svg ${est}">
+    <defs><linearGradient id="${u}st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef5"/><stop offset="1" stop-color="#9aa6b6"/></linearGradient>
+      <linearGradient id="${u}sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36e"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#b388ff"/></linearGradient>
+      <radialGradient id="${u}gl"><stop offset="0" stop-color="${CR[est].c}" stop-opacity=".55"/><stop offset="1" stop-color="${CR[est].c}" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${u}au"><stop offset=".55" stop-color="#f4c542" stop-opacity="0"/><stop offset=".8" stop-color="#f4c542" stop-opacity=".45"/><stop offset="1" stop-color="#f4c542" stop-opacity="0"/></radialGradient></defs>
+    ${nv>=5&&!["hospital","agotado","descarga"].includes(est)?`<circle class="cr-aura" cx="80" cy="88" r="70" fill="url(#${u}au)"/>`:""}
+    ${fondo}<g class="cr-cuerpo">${escena}</g></svg>`;
+}
+function vCrasher(){
+  const P=crProgreso(), est=crEstado(P), C=CR[est], nv=P.nv, [nom,lema]=CR_NIV[nv-1];
+  const dia=Math.floor(HOYD/864e5), rec=P.mejoras.find(m=>m.record);
+  const frase=C.f[dia%C.f.length].replace("{lift}", rec?LIFT[rec.key].t:"").replace("{kg}", rec?fmtKg(Math.round(rec.kg)):"");
+  const lo=CR_UMB[nv-1], hi=CR_UMB[nv], pc=nv>=5?100:Math.round((P.xp-lo)/(hi-lo)*100);
+  const chips=[];
+  if(P.fz!=null) chips.push(`💪 Fuerza ${Math.round(P.fz*100)} %`);
+  if(P.bc!=null) chips.push(`🚴 Bici ${P.hechas}/${P.plan}`);
+  P.mejoras.filter(m=>!m.record).forEach(m=>chips.push(`📈 +${fmtKg(Math.round(m.kg*2)/2)} kg ${LIFT[m.key].t.toLowerCase()}`));
+  return `<div class="card crasher" style="--crc:${C.c}">
+    <div class="cr-av">${crSVG(est, nv, "cr")}</div>
+    <div class="cr-txt">
+      <div class="cr-eti">${C.ico} ${C.t}</div>
+      <div class="cr-nv">Tu Crasher · <b>Nivel ${nv}</b> ${nom}</div>
+      <div class="cr-frase">${esc(frase)}</div>
+      <div class="cr-xp" title="Progreso hacia el siguiente nivel"><i style="width:${Math.max(4,pc)}%"></i></div>
+      <div class="cr-sig">${nv>=5?"Nivel máximo: a defender el título":`${pc} % hacia ${CR_NIV[nv][0]}`}</div>
+      ${chips.length?`<div class="cr-chips">${chips.map(x=>`<span>${x}</span>`).join("")}</div>`:""}
+    </div>
+    <details class="cr-info"><summary>¿Qué es tu Crasher y cómo sube de nivel?</summary>
+      <p class="small muted">Tu Crasher cambia cada día según cómo estás (enfermo, de viaje, semáforo, descarga o un récord nuevo) y sube de nivel con tu progreso: <b>fuerza</b> = lo que ha subido tu máximo estimado hacia tus objetivos · ${PROPIO()?"":"<b>bici</b> = sesiones de bici hechas de las previstas en las últimas 4 semanas · "}la media de las dos marca el nivel.</p>
+      <div class="cr-niveles">${CR_NIV.map(([n,l],k)=>`<div class="${k+1===nv?"on":k+1<nv?"ok":""}"><b>${k+1}</b> ${n}<span>${l}</span></div>`).join("")}</div>
+    </details>
+  </div>`;
+}
 function vSemana(){
   const sel=UI.mover, sm=semana(), D=diasDe(sm);
   const cambiada=PROPIO() ? !!sm.dias && JSON.stringify(sm.dias)!==JSON.stringify(A.plan.semana) : !!sm.dias || !!sm.segunda || (sm.orden||DEF_ORDEN).join()!==DEF_ORDEN.join();
   const selS = sel ? sesionesDia(sel.i)[sel.j] : null;
   const dura = l => l.some(x=>x.int==="alta");
-  return `${header()}${vParte()}${vSemanaVa()}${vNota(true)}<h2>Tu semana</h2>
+  return `${header()}${vCrasher()}${vParte()}${vSemanaVa()}${vNota(true)}<h2>Tu semana</h2>
   <div class="howto">${!sel
     ? "↕️ <b>Para mover un entreno:</b> toca <b>Mover</b> y luego el día donde lo quieres. Un día puede tener varias sesiones o ninguna.<br>👉 Toca un día para ver sus sesiones."
     : `Toca el día donde quieres poner <b>${selS?selS.titulo:""}</b> (o ✕ para cancelar).`}</div>
@@ -1909,15 +2161,26 @@ function movVerVid(id){ const caja=document.getElementById("mv-"+id); if(!caja) 
   if(abierto) return;
   caja.classList.add("on"); cajaVid(caja, id, "62vh"); CARDV={id, caja, o:vidPlayer(caja, MOV[id].y, `data-movvid="${id}" aria-label="Cerrar vídeo"`)};
   setTimeout(()=>{ try{ caja.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(_){} }, 50); }
-// Bloques: fijo (cadera + tobillo) y uno por lo entrenado. Orden = prioridad (los primeros entran siempre).
-const MOV_FIJO=["t_goma","c_9090","t_pared","c_sent","c_flexor","t_alfabeto","c_9090i","c_cossack","c_rotint"];
-const MOV_FOCO={
-  pierna:{t:"pierna pesada", ids:["t_foam","c_couch","p_foamcua","p_foamglu","c_rana","t_soleo","p_foamlat"]},
-  posterior:{t:"cadena posterior", ids:["p_isquio","p_foamglu","c_paloma","p_foamisq","e_gato","e_rodpecho"]},
-  superior:{t:"tren superior", ids:["h_pec","h_dorsal","e_foamtor","h_pasos","h_foamdor","e_libro"]},
-  bici:{t:"bici", ids:["c_couch","p_foamcua","e_foamtor","c_paloma","t_gemelo","e_libro","p_foamglu"]},
-  descanso:{t:"día de descanso", ids:["e_gato","c_mundo","c_paloma","e_libro","t_soleo","c_rana","h_pasos","e_nino","p_isquio"]}
+// Huecos fijos (tobillo y cadera, todos los días) que rotan cada día entre varias opciones; el resto, según lo entrenado.
+const MOV_HUECOS={
+  dorsi:["t_goma","t_pared","t_kb","t_escalon","t_soleo"],                                   // doblar el tobillo (lo que más necesita el tuyo)
+  pie:["t_alfabeto","t_tibial","t_circulos","t_equilibrio","t_dedos","t_excentrico","t_caminar"],   // control y fuerza del pie
+  tejido:["t_foam","t_pelota","t_foamtib","t_gemelo"],
+  rot:["c_9090","c_9090lift","c_rotint","c_9090i","c_shinbox","c_cars"],                      // rotación de cadera
+  ext:["c_flexor","c_couch","c_lagarto","c_mundo"],                                          // abrir la parte de delante
+  prof:["c_sent","c_aductor","c_cossack","c_rana","c_mariposa"]                               // sentadilla profunda y aductores
 };
+const MOV_FIJO8=["dorsi","rot","pie"], MOV_FIJO15=["dorsi","rot","pie","ext","tejido","prof"];
+const MOV_FOCO={
+  pierna:{t:"pierna pesada", ids:["t_foam","c_couch","p_foamcua","p_foamglu","c_rana","t_soleo","p_foamlat","c_fig4","c_lagarto"]},
+  posterior:{t:"cadena posterior", ids:["p_isquio","p_foamglu","c_paloma","p_foamisq","e_gato","e_rodpecho","p_pieban","c_fig4","c_puente"]},
+  superior:{t:"tren superior", ids:["h_pec","h_dorsal","e_foamtor","h_pasos","h_foamdor","e_libro","h_angel","h_colgado","e_thread"]},
+  bici:{t:"bici", ids:["c_couch","p_foamcua","e_foamtor","c_paloma","t_gemelo","e_libro","p_foamglu","e_cobra","c_lagarto","e_thread"]},
+  descanso:{t:"día de descanso", ids:["e_gato","c_mundo","c_paloma","e_libro","t_soleo","c_rana","h_pasos","e_nino","p_isquio","c_avion","e_thread","c_mariposa","c_puente"]}
+};
+// Orden del flujo: soltar (rodillo, pelota) → movilizar → activar (control y fuerza) → respirar
+const MOV_ACTIVO=new Set(["t_tibial","t_equilibrio","t_excentrico","t_caminar","t_circulos","t_alfabeto","c_9090lift","c_cars","c_shinbox","c_avion","c_puente","h_angel","h_pasos"]);
+const movFase = id => /foam|pelota/.test(id) ? 0 : id==="r_90" ? 3 : MOV_ACTIVO.has(id) ? 2 : 1;
 const MOV_LADO = () => (A.movilidad&&A.movilidad.lado) || (PROPIO()?null:"der");   // lado delicado: más tiempo
 function focosDia(f){
   const D=new Date(f+"T00:00:00"), ac=actDia(f), o=[], hoy=iso(HOYD);
@@ -1934,16 +2197,23 @@ function focosDia(f){
     if(t==="bici") add("bici"); else if(t==="fuerza"){ add("superior"); add("posterior"); } else if(t==="carrera"){ add("pierna"); } });
   return o.length?o:["descanso"];
 }
-// Pasos del flujo (cada lado es un paso). min = 8 o 15.
+// Pasos del flujo (cada lado es un paso). min = 8 o 15. Cambia cada día y evita lo hecho los 2 días anteriores;
+// «🔀 Otra combinación» suma 1 a registros.movilidad.var y baraja de nuevo.
+function movRecientes(f, dias=2){ const s=new Set(), D=new Date(f+"T12:00:00");
+  for(let k=1;k<=dias;k++){ const m=movDe(iso(masDias(D,-k))); if(m&&m.hechos) Object.keys(m.hechos).forEach(id=>s.add(id)); } return s; }
 function flujoMov(f, min){
-  const focos=focosDia(f), lado=MOV_LADO(), obj=min*60, ids=[];
+  const focos=focosDia(f), lado=MOV_LADO(), obj=min*60, ids=[], m=movDe(f)||{}, rec=movRecientes(f);
+  const n=Math.round(new Date(f+"T12:00:00")/864e5) + 3*(m.var||0);
   const dur=id=>MOV[id].s*MOV[id].l + (MOV[id].l===2&&lado&&/^t_|^c_/.test(id)?Math.round(MOV[id].s/2):0) + 5*MOV[id].l;
-  let t=0; const meter=id=>{ if(ids.includes(id)||t+dur(id)>obj+45) return; ids.push(id); t+=dur(id); };
-  const fijo=MOV_FIJO.slice(0, min>=15?6:3), foco=[];
-  focos.forEach((k,j)=>MOV_FOCO[k].ids.forEach((id,n)=>foco.push([n*10+j,id]))); foco.sort((a,b)=>a[0]-b[0]);
-  fijo.forEach(meter); foco.forEach(([,id])=>meter(id));
-  MOV_FIJO.forEach(meter);
+  let t=0; const meter=id=>{ if(!id||!MOV[id]||ids.includes(id)||t+dur(id)>obj+45) return; ids.push(id); t+=dur(id); };
+  const rota=(lista,k)=>{ const l=lista.filter(id=>MOV[id]); if(!l.length) return []; const o=((n+k)%l.length+l.length)%l.length; return [...l.slice(o),...l.slice(0,o)]; };
+  const fresco=l=>[...l.filter(id=>!rec.has(id)), ...l.filter(id=>rec.has(id))];   // primero lo que no hiciste ayer ni anteayer
+  (min>=15?MOV_FIJO15:MOV_FIJO8).forEach((h,k)=>meter(fresco(rota(MOV_HUECOS[h],k)).find(id=>!ids.includes(id))));
+  const fl=focos.map((k,j)=>fresco(rota(MOV_FOCO[k].ids, 2*j+1)));
+  for(let r=0;r<14;r++) fl.forEach(l=>meter(l[r]));
+  Object.keys(MOV_HUECOS).forEach((h,k)=>fresco(rota(MOV_HUECOS[h],k+1)).forEach(meter));   // si sobra tiempo: más tobillo y cadera
   if(min>=15) meter("r_90");
+  ids.sort((a,b)=>movFase(a)-movFase(b));
   const pasos=[]; ids.forEach(id=>{ const e=MOV[id];
     if(e.l===2){ const extra=lado&&/^t_|^c_/.test(id)?Math.round(e.s/2):0;
       const L=lado==="izq"?["izquierdo","derecho"]:["derecho","izquierdo"];
@@ -1956,16 +2226,18 @@ function minMov(f){ const m=movDe(f); if(!m||!m.hechos) return 0; return Math.ro
 function vMovilidad(){
   const i=UI.dia, f=iso(fecha(i)), v=UI.movV||8, F=flujoMov(f,v), m=movDe(f)||{}, h=m.hechos||{}, lado=MOV_LADO();
   const hechos=F.ids.filter(id=>h[id]).length, mins=minMov(f);
+  const vistos=new Set(); Object.values(REG).forEach(r=>{ if(r.movilidad&&r.movilidad.hechos) Object.keys(r.movilidad.hechos).forEach(id=>vistos.add(id)); });
   const L=lunesDe(fecha(i)); let semMin=0; for(let k=0;k<7;k++) semMin+=minMov(iso(masDias(L,k)));
   return `${header()}<h2>Movilidad · ${i===HOY?"hoy":DIAS[i]} ${fecha(i).getDate()}</h2>
   <div class="row" style="gap:6px;margin-bottom:10px;overflow-x:auto">${DIAS.map((d,k)=>`<button class="btn ghost small ${k===i?"on":""}" data-movdia="${k}">${d}${minMov(iso(fecha(k)))?" ✓":""}</button>`).join("")}</div>
-  <div class="card"><div class="obj">🎯 <b>Hoy:</b> cadera y tobillo${lado?` (más tiempo en el ${lado==="der"?"derecho":"izquierdo"})`:""} + soltar ${F.focos.map(k=>MOV_FOCO[k].t).join(" y ")}.</div>
+  <div class="card"><div class="obj">🎯 <b>Hoy:</b> cadera y tobillo${lado?` (más tiempo en el ${lado==="der"?"derecho":"izquierdo"})`:""} + soltar ${F.focos.map(k=>MOV_FOCO[k].t).join(" y ")}.<div class="muted small" style="margin-top:4px">La combinación cambia cada día y evita lo que hiciste ayer y anteayer.</div></div>
     <div class="seg" style="margin-top:10px">${[8,15].map(x=>`<button data-movv="${x}" class="${v===x?"on":""}">${x} minutos</button>`).join("")}</div>
     <button class="btn" style="margin-top:10px" data-movgo="1">▶️ Empezar con cronómetro · ${Math.round(F.seg/60)}'</button>
+    <button class="btn ghost" style="margin-top:8px" data-movvar="1">🔀 Otra combinación</button>
     <p class="muted small" style="margin:8px 0 0">${hechos?`✓ Hoy llevas <b>${mins}'</b> (${hechos} de ${F.ids.length} ejercicios)`:"Marca cada ejercicio al hacerlo, o usa el cronómetro y se marcan solos."} · Esta semana: <b>${semMin}'</b></p></div>
-  ${F.ids.map(id=>{ const e=MOV[id], seg=e.l===2?`${e.s}" por lado`:`${e.s}"`;
+  ${F.ids.map(id=>{ const e=MOV[id], seg=e.l===2?`${e.s}" por lado`:`${e.s}"`, nuevo=!vistos.has(id);
     return `<div class="card movej ${h[id]?"hecho":""}"><div class="movrow">${movMini(id)}
-      <div style="flex:1;min-width:0"><b>${e.n}</b><div class="muted small">${seg}${e.l===2&&lado&&/^t_|^c_/.test(id)?` · ${lado==="der"?"derecho":"izquierdo"} +50 %`:""}</div>
+      <div style="flex:1;min-width:0"><b>${e.n}</b>${nuevo?` <span class="pill nuevo">nuevo</span>`:""}<div class="muted small">${seg}${e.l===2&&lado&&/^t_|^c_/.test(id)?` · ${lado==="der"?"derecho":"izquierdo"} +50 %`:""}</div>
         <ul class="claves">${e.k.map(x=>`<li>${x}</li>`).join("")}</ul></div>
       <button class="chk ${h[id]?"done":""}" data-movchk="${id}" aria-label="Hecho">${h[id]?"✓":""}</button></div>
       <div class="movvid" id="mv-${id}"></div></div>`; }).join("")}
@@ -2093,6 +2365,7 @@ app.addEventListener("click",async e=>{
   if(d.movdia!==undefined){ UI.dia=+d.movdia; render(); return; }
   if(d.movv){ UI.movV=+d.movv; render(); return; }
   if(d.movgo){ movStart(iso(fecha(i)), UI.movV||8); return; }
+  if(d.movvar){ const f=iso(fecha(i)), r=REG[f]||(REG[f]={fecha:f}); r.movilidad=r.movilidad||{}; r.movilidad.var=(r.movilidad.var||0)+1; saveReg(f); render(); return; }
   if(d.movvid){ movVerVid(d.movvid); return; }
   if(d.movchk){ const f=iso(fecha(i)), r=REG[f]||(REG[f]={fecha:f}); r.movilidad=r.movilidad||{}; const h=r.movilidad.hechos=r.movilidad.hechos||{};
     if(h[d.movchk]) delete h[d.movchk]; else h[d.movchk]=true; r.movilidad.v=UI.movV||8; r.movilidad.min=minMov(f); saveReg(f); render(); return; }

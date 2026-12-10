@@ -424,6 +424,7 @@ function construirSesiones(){
     descanso:{ ico:"😴", tipo:"activo", titulo:"Descanso", sub:"Recupera", dur:0, int:"baja", obj:"Recuperar del todo: hoy también se entrena descansando.",
       texto:"Día libre. Si te apetece: paseo o movilidad suave." }
   };
+  const t=sesTest(); if(t) SES.test=t;   // día de intento de máximo (perfil.intento)
 }
 function aproximacion(W){
   if(typeof W!=="number" || W<40) return [];
@@ -462,7 +463,12 @@ function variante(id,L){ if(!L) return id; const b=bloqueDe(L);
   return id; }
 function objSes(sm,id,L){ const c=sm.comodin||"bici"; const v=variante(id,L); return id==="com" ? {...COMODIN[c], id:"com-"+c, comodin:true} : SES[v] ? {...SES[v], id:PROPIO()?v:id} : null; }
 function sesionesFecha(d){ if(PROPIO() && A.plan.inicio && iso(d)<A.plan.inicio) return [];
-  const L=lunesDe(d), i=Math.round((d-L)/864e5), sm=semDe(L); return adaptarAus((diasDe(sm)[i]||[]).map(id=>objSes(sm,id,L)).filter(Boolean), ausenciaDe(iso(d))); }
+  const L=lunesDe(d), i=Math.round((d-L)/864e5), sm=semDe(L);
+  return adaptarAus(conIntento((diasDe(sm)[i]||[]).map(id=>objSes(sm,id,L)).filter(Boolean), iso(d)), ausenciaDe(iso(d))); }
+// El día del intento de máximo, la sesión 🎯 sustituye a la fuerza de ese día (la bici opcional se queda)
+function conIntento(lista, f){
+  const I=A.intento; if(!I || I.fecha!==f || !SES.test) return lista;
+  return [{...SES.test, id:"test"}, ...lista.filter(s=>s.tipo!=="fuerza")]; }
 const principal = l => l.find(s=>!s.opcional) || l[0] || {...LIBRE, id:"libre"};
 function sesionFecha(d){ return principal(sesionesFecha(d)); }
 const pasosPlan = s => s.pasos.map(p=>({n:p.n, reps:p.reps, min:p.min, lo:p.lo, hi:p.hi, z:p.z, rec:p.rec??null, recW:p.recW??null}));
@@ -585,7 +591,7 @@ function tocar(i){
   const f=iso(fecha(i)), r=REG[f]||(REG[f]={fecha:f});
   const ses=ajustar(fuerzaDia(i)||sesionDe(i), semaforo(i), f);
   r.ses=ses.id;
-  if(ses.ej){ r.plan={}; ses.ej.forEach(e=>{ if(e.kg!=null) r.plan[e.n]=e.kg; }); }
+  if(ses.ej){ r.plan={}; r.rp={}; ses.ej.forEach(e=>{ if(e.kg!=null && !e.off){ r.plan[e.n]=e.kg; const n=parseInt(e.r); if(n>0) r.rp[e.n]=n; } }); }
   return r;
 }
 function actDia(f){ return ACT.filter(a=>{ const loc=a.raw&&a.raw.start_date_local; return (loc?loc.slice(0,10):iso(new Date(a.fecha)))===f; }); }
@@ -712,6 +718,13 @@ function aprendido(sesId, nombre, f, desde){
 function ajustar(s, sem, f){
   const t=clone(s); t.cambios=[];
   if(s.tipo==="fuerza"){
+    if(s.test){
+      if(sem.nivel===2) return {...clone(COMODIN.gym), id:"test-rojo", titulo:COMODIN.gym.titulo+" (cambio)",
+        cambios:["Hoy no es día de máximo: cambia el intento a otro día (Progreso → 🎯 Cambiar día)"]};
+      if(sem.nivel===1) t.cambios.push("Semáforo ámbar: si puedes, mueve el intento a un día mejor (Progreso → 🎯 Cambiar día)");
+      return t;
+    }
+    prepIntento(t, f);
     if(sem.tobillo && t.ej.some(e=>e.cinta)){ t.ej.forEach(e=>{ if(e.cinta) e.off=true; }); t.cambios.push("Sin cinta hoy por el tobillo"); }
     if(sem.nivel===2 && s.int!=="baja")
       return {...clone(COMODIN.gym), id:s.id+"-rojo", titulo:COMODIN.gym.titulo+" (cambio)", cambios:[PROPIO()?"Hoy no toca pesado: cambiamos a una sesión suave":"Hoy no toca pesado: cambiamos a movilidad, tobillo y core"]};
@@ -1051,7 +1064,7 @@ function vFuerza(s,r){
     const real=pesos[e.n], tieneKg=e.kg!==null&&e.kg!==undefined;
     const kgTxt=tieneKg?(typeof e.kg==="number"?fmtKg(e.kg)+" kg":e.kg+" kg"):"";
     const W=num(real) ?? (typeof e.kg==="number"?e.kg:null);
-    const ap=e.main ? aproximacion(W) : [];
+    const ap=e.main && !e.sinAprox ? aproximacion(W) : [];
     let html=`<div class="ex ${e.off?"off":""}"><b>${e.n}</b>${e.off?` <span class="muted small">(hoy no)</span>`:""}
       <div class="meta"><span>${e.s} × ${e.r}</span>${tieneKg?`<span class="kg ${real?"changed":""}">${kgTxt}</span>`:""}${real?`<span class="real">Hecho: ${esc(real)} kg</span>`:""}<span>⏱ ${e.d}</span></div>
       ${e.por?`<div class="small" style="color:var(--accent2)">📈 ${e.por}</div>`:""}
@@ -1279,13 +1292,43 @@ function estimaciones(key){
   const L=LIFT[key]; if(!L) return [];
   return Object.keys(REG).sort().flatMap(f=>{
     const r=REG[f]; if(!r || !r.plan || f>iso(HOYD)) return [];
-    return [L.n, ...(L.otros||[])].flatMap(n=>{
+    return [L.n, ...(L.otros||[]), L.t+" · serie fuerte"].flatMap(n=>{   // «serie fuerte» = la del día de intento
       if(r.plan[n]==null) return [];
-      const reps=num(r.reps&&r.reps[n]) ?? repsDe(n); if(!reps) return [];
+      const reps=num(r.reps&&r.reps[n]) ?? num(r.rp&&r.rp[n]) ?? repsDe(n); if(!reps) return [];
       const kg=num(r.pesos&&r.pesos[n]) ?? num(r.plan[n]); if(!kg) return [];
-      const rpe=num(r.rpeEj&&r.rpeEj[n]) ?? num(r.feedback&&r.feedback.rpe); if(rpe==null || rpe<6 || rpe>10) return [];
+      // el día de intento solo cuenta lo que lleva su RPE (el de la sesión no dice si se intentó el máximo)
+      const rpe=num(r.rpeEj&&r.rpeEj[n]) ?? (r.ses==="test" ? null : num(r.feedback&&r.feedback.rpe)); if(rpe==null || rpe<6 || rpe>10) return [];
       return [{f, n, kg, reps, rpe, e1:kg/pctRPE(reps,rpe)*100, nota:(r.notaEj||{})[n]||""}];
     });
+  });
+}
+/* Día de intento de máximo: perfil.intento = {fecha, lift (clave de LIFT), kg, ej (nombre del ejercicio el día del intento)}.
+   Ese día la sesión 🎯 sustituye a la fuerza; las 4 semanas antes, ese levantamiento se hace con la barra del intento;
+   en los 6 días antes y después, fuera de las demás sesiones (llegar fresco y recuperar). */
+function sesTest(){
+  const I=A.intento, L=I&&LIFT[I.lift], kg=I&&num(I.kg); if(!L || !kg || !I.fecha) return null;
+  const p=x=>fmtKg(r25(kg*x));
+  return { ico:"🎯", tipo:"fuerza", titulo:`Intento: ${L.t.toLowerCase()} ${fmtKg(kg)} kg`, sub:"Día de máximo · series sueltas", dur:70, int:"alta", test:true,
+    obj:`Levantar ${fmtKg(kg)} kg con buena técnica. Si la serie fuerte va lenta, te quedas ahí: también es un buen día.`,
+    calentamiento:["Bici o elíptica suave · 8'","Gato-camello · 8","Bisagra de cadera con palo · 10","Puente de glúteo · 2 × 10",
+      "Peso muerto rumano con barra vacía · 2 × 8"],
+    ej:[
+      {n:`${L.t} · aproximación`, q:"max", s:4, r:"5 · 3 · 2 · 1", kg:`${p(.5)} · ${p(.7)} · ${p(.8)} · ${p(.875)}`, d:"2'-3'", nota:"Todas rápidas. Cinturón desde la tercera."},
+      {n:`${L.t} · serie fuerte`, q:"max", s:1, r:"1", kg:p(.95), d:"4'", nota:"Si sube rápida, a por el intento. Si va lenta, el día acaba aquí: apunta peso y RPE abajo."},
+      {n:I.ej||L.n, q:"max", s:1, r:"1", kg, d:"5'", nota:"Cinturón y aire. Un solo intento: si se para, sueltas. Apunta el peso que levantes y el RPE.", main:true, sinAprox:true},
+      {n:"Dead bug", q:"core", s:2, r:"8/lado", kg:null, d:"45\"", nota:"Para soltar. Nada pesado después."}
+    ]};
+}
+function prepIntento(t, f){
+  const I=A.intento, L=I&&I.fecha&&LIFT[I.lift]; if(!L) return;
+  const dias=Math.round((new Date(I.fecha+"T12:00:00")-new Date(f+"T12:00:00"))/864e5);
+  if(dias<-6 || dias>28) return;
+  t.ej.forEach(e=>{
+    if(e.n!==L.n && !(L.otros||[]).includes(e.n) && e.n!==I.ej) return;
+    if(Math.abs(dias)<=6){ e.off=true; t.cambios.push(dias>0?`Sin ${L.t.toLowerCase()} hoy: llegas fresco al intento`:`Sin ${L.t.toLowerCase()} hoy: recuperas del intento`); }
+    else if(I.ej && e.n!==I.ej){ const barra=(L.tag||{})[I.ej]||"la barra del intento";
+      e.n=I.ej; e.nota=`Con ${barra} hasta el intento (${new Date(I.fecha+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"})}). ${e.nota||""}`.trim();
+      t.cambios.push(`${L.t} con ${barra} hasta el intento`); }
   });
 }
 // Mejora del máximo (% al mes) con la bici como prioridad y bajando de peso
@@ -1297,7 +1340,7 @@ function faseFuerza(f){
   if(r && f>r) return "despues";
   return esp && f>=esp[1] ? "reto" : "fuerza";
 }
-function prevision(key, act, obj, ficha, nombre){
+function prevision(key, act, obj, ficha, nombre, enFecha){
   // el ritmo real solo se mide con el mismo ejercicio (no mezcla barra hexagonal y normal)
   const L=LIFT[key], tipo=L.pierna?"pierna":"arriba", es=estimaciones(key).filter(x=>x.f>=iso(masDias(HOYD,-56)) && (!nombre || x.n===nombre));
   // Si hay 4+ sesiones en 4+ semanas, el ritmo se ajusta a lo que mejoras de verdad (entre la mitad y 1,5 veces)
@@ -1311,28 +1354,59 @@ function prevision(key, act, obj, ficha, nombre){
     }
   }
   const reto=A.reto&&A.reto.fecha&&A.reto.fecha>iso(HOYD)?A.reto.fecha:null;
-  let v=act, llega=act>=obj?iso(HOYD):null, enReto=null;
-  for(let d=1; d<=730 && (!llega || (reto && enReto==null)); d++){
+  let v=act, llega=act>=obj?iso(HOYD):null, enReto=null, enF=null;
+  for(let d=1; d<=730 && (!llega || (reto && enReto==null) || (enFecha && enF==null)); d++){
     const f=iso(masDias(HOYD,d));
     if(!ausenciaDe(f)) v*=1+(v<ficha?RECUPERAR:RITMO)[faseFuerza(f)][tipo]*factor/100/30.4;
     if(!llega && v>=obj) llega=f;
     if(f===reto) enReto=v;
+    if(f===enFecha) enF=v;
   }
-  return {llega, enReto, factor};
+  return {llega, enReto, factor, enF};
 }
 function gFuerza(key){
   const L=LIFT[key], obj=num((A.objetivos||{})[key]), ficha=num((A.rm||{})[key]); if(!L || obj==null || ficha==null) return "";
   const es=estimaciones(key), ult=es.slice(-3), m=ult.length?ult.reduce((a,b)=>b.e1>a.e1?b:a):null;
   const act=m?m.e1:ficha, ini=(es.length?es[0].e1:ficha)-2.5;
   const p=Math.max(0,Math.min(100,Math.round((act-ini)/(obj-ini)*100)));
-  const pr=prevision(key, act, obj, ficha, m&&m.n);
+  const I=A.intento&&A.intento.lift===key&&A.intento.fecha ? A.intento : null;
+  const pr=prevision(key, act, obj, ficha, m&&m.n, I&&I.fecha>iso(HOYD)?I.fecha:null);
   const mes=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{month:"short",year:"numeric"});
   const dia=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"});
   const reto=A.reto&&(A.reto.corto||A.reto.nombre);
   return `<div class="goal"><div class="row between"><b>${L.t}</b><span class="muted small">${m?"~":""}${fmtKg(Math.round(act))} → <b style="color:var(--text)">${fmtKg(obj)}</b> kg</span></div>
     <div class="bar"><i style="width:${Math.max(p,3)}%"></i></div>
     <div class="small" style="margin-top:5px">${act>=obj?"🏆 <b>¡Conseguido!</b>":`📈 Previsto: <b>${pr.llega?mes(pr.llega):"más de 2 años"}</b>`}${pr.enReto&&reto&&act<obj?` · En ${esc(reto)}: ~${fmtKg(Math.round(pr.enReto))} kg`:""}</div>
+    ${I?intentoHtml(I, pr, dia):""}
     <div class="muted small" style="margin-top:2px">${m?`Máximo estimado con ${fmtKg(m.kg)} kg × ${m.reps} a RPE ${fmtKg(m.rpe)}${L.tag&&L.tag[m.n]?", "+L.tag[m.n]:""}${m.nota?", "+esc(m.nota):""} (${dia(m.f)})`:"Aún sin sesiones con RPE: usamos tu ficha"} · ficha: ${fmtKg(ficha)} kg${pr.factor!==1?` · ritmo ajustado a tu mejora real (×${fmtKg(Math.round(pr.factor*10)/10)})`:""}</div></div>`;
+}
+function intentoHtml(I, pr, dia){
+  const f=I.fecha, hoy=iso(HOYD), r=REG[f], n=I.ej||LIFT[I.lift].n, sf=LIFT[I.lift].t+" · serie fuerte";
+  const kgDe=x=>r&&r.ses==="test" ? (num(r.pesos&&r.pesos[x]) ?? (num(r.rpeEj&&r.rpeEj[x])!=null ? num(r.plan&&r.plan[x]) : null)) : null;
+  const hecho=kgDe(n), fuerte=kgDe(sf);
+  const sem=Math.round((new Date(f+"T12:00:00")-HOYD)/(7*864e5));
+  const txt = f<hoy ? (hecho?`🎯 Intento del ${dia(f)}: <b>${fmtKg(hecho)} kg</b>`:fuerte?`🎯 Día del intento (${dia(f)}): serie fuerte de <b>${fmtKg(fuerte)} kg</b>`:`🎯 El intento era el ${dia(f)}: apunta en ese día lo que levantaste (peso y RPE)`)
+    : f===hoy ? `🎯 <b>Hoy es el día del intento: ${fmtKg(I.kg)} kg</b>`
+    : `🎯 Intento de <b>${fmtKg(I.kg)} kg</b>: <b>${new Date(f+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})}</b>${sem>=1?` (en ${sem} semana${sem>1?"s":""})`:""}${pr.enF?` · previsto ese día ~${fmtKg(Math.round(pr.enF))} kg`:""}`;
+  return `<div class="small" style="margin-top:4px">${txt}</div>
+    ${f>=hoy?`<div class="muted small" style="margin-top:2px">Las 4 semanas antes, con ${esc((LIFT[I.lift].tag||{})[n]||"la barra del intento")}; esa semana sin más ${LIFT[I.lift].t.toLowerCase()}. El día antes, descanso o rodaje suave.</div>
+    <details style="margin-top:4px"><summary class="small">Cambiar día</summary>
+      <input type="date" id="int-fecha" value="${f}" min="${hoy}" style="margin-top:6px">
+      <button class="btn" style="margin-top:6px" data-intfecha="1">Guardar día</button></details>`:""}`;
+}
+async function guardarIntento(fecha){
+  const antes=A.intento.fecha; A.intento={...A.intento, fecha}; cacheSave(); construirSesiones(); render(); programarPlan();
+  if(!USER) return;
+  const texto=`Intento de ${LIFT[A.intento.lift].t.toLowerCase()} ${fmtKg(A.intento.kg)} kg movido del ${antes} al ${fecha}`;
+  setSync("Guardando…","");
+  for(let k=0;k<4;k++){
+    const {data,error}=await sb.from("atletas").select("perfil").maybeSingle();
+    if(!error){ const pf=data&&data.perfil||{}, bit=[...(pf.bitacora||[]), {fecha:new Date().toISOString().slice(0,16)+"Z", origen:"web", texto}].slice(-150);
+      const r=await sb.from("atletas").update({perfil:{...pf, intento:{...(pf.intento||A.intento), fecha}, bitacora:bit}}).eq("user_id",USER.id);
+      if(!r.error){ A.bitacora=bit; cacheSave(); setSync("☁️ Guardado","ok"); return; } }
+    await espera(1000*(k+1));
+  }
+  setSync("⚠️ No se pudo guardar el día del intento: inténtalo de nuevo","err");
 }
 function vProgreso(){
   const g=(n,act,obj,ini,u)=>{ if(act==null||obj==null) return ""; const p=Math.max(0,Math.min(100,Math.round((act-ini)/(obj-ini)*100)));
@@ -2023,6 +2097,7 @@ app.addEventListener("click",async e=>{
   if(d.movchk){ const f=iso(fecha(i)), r=REG[f]||(REG[f]={fecha:f}); r.movilidad=r.movilidad||{}; const h=r.movilidad.hechos=r.movilidad.hechos||{};
     if(h[d.movchk]) delete h[d.movchk]; else h[d.movchk]=true; r.movilidad.v=UI.movV||8; r.movilidad.min=minMov(f); saveReg(f); render(); return; }
   if(d.irmov){ UI.tab="movilidad"; render(); window.scrollTo(0,0); return; }
+  if(d.intfecha){ const v=document.getElementById("int-fecha").value; if(v && A.intento && v!==A.intento.fecha) guardarIntento(v); return; }
   if(d.ausadd){ const t=document.getElementById("aus-tipo").value, de=document.getElementById("aus-desde").value, ha=document.getElementById("aus-hasta").value||de;
     if(!de || ha<de){ toast("Revisa las fechas"); return; }
     const nota=document.getElementById("aus-nota").value.trim();

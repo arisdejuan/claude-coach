@@ -11,6 +11,8 @@ Variables: SUPABASE_URL, SUPABASE_SERVICE_KEY, COACH_EMAIL
   python sync/revision.py ausencia add DESDE HASTA TIPO "nota"   (TIPO: gym, nada, vacas, esqui, enfermo)
   python sync/revision.py ausencia del DESDE
   python sync/revision.py rm NOMBRE KG [OBJETIVO]  → guarda un máximo (1RM) y su objetivo (p. ej. rm banca 115 120)
+  python sync/revision.py intento FECHA [KG] [LEVANTAMIENTO] [EJERCICIO] → día de intento de máximo (p. ej. intento 2027-02-01 200 pesoMuerto "Peso muerto")
+  python sync/revision.py intento del        → quita el día de intento
   python sync/revision.py bitacora [N]       → últimas N entradas de la bitácora del coach (qué se cambió y por qué)
   python sync/revision.py bitacora add "texto" [origen]   → apunta una entrada (origen: móvil, revisión, ordenador…)
 
@@ -156,6 +158,10 @@ def datos():
                 "semana_actual_dias = lo que hay previsto cada día de esta semana (lunes → domingo). atleta.perfil.contexto = quién es y sus lesiones/objetivos (léelo SIEMPRE). "
                 "atleta.perfil.ausencias = viajes/vacaciones [{tipo,desde,hasta,nota}]: esos días la web ya adapta las sesiones "
                 "y una semana con 3+ días fuera cuenta como descarga (el ciclo 3+1 se reinicia). "
+                "atleta.perfil.intento = día de intento de máximo {fecha, lift, kg, ej}: ese día la web pone la sesión 🎯 en lugar de la "
+                "fuerza (no lo verás en semana_actual_dias); las 4 semanas antes ese levantamiento va con la barra del intento y en los 6 días "
+                "antes y después sale de las demás sesiones. Cuida esa semana: el día antes descanso o rodaje suave, nada de series duras "
+                "ni salida larga justo antes. Para moverlo (si el atleta lo pide o cae en un viaje): revision.py intento FECHA. "
                 "atleta.perfil.bitacora = historial de cambios y su porqué (web, móvil, revisiones): léelo antes de decidir. "
                 "oura: resp = respiraciones/min, temp_tend = tendencia de temperatura, reposo = Modo descanso de Oura activado. "
                 "sintomas = detector de síntomas de los últimos 7 días (igual que la web): nivel 0 sin señales, 1 leves (ámbar), "
@@ -307,6 +313,34 @@ def rm(args):
     print("Guardado:", texto)
 
 
+def intento(args):
+    """Día de intento de máximo: intento FECHA [KG] [LEVANTAMIENTO] [EJERCICIO] · intento del"""
+    if not args:
+        raise SystemExit(__doc__)
+    uid = usuario()
+    p = perfil_de(uid)
+    if args[0] == "del":
+        p.pop("intento", None)
+        texto = "Día de intento de máximo quitado"
+    else:
+        dt.date.fromisoformat(args[0])
+        i = dict(p.get("intento") or {})
+        i["fecha"] = args[0]
+        if len(args) > 1:
+            i["kg"] = float(args[1].replace(",", "."))
+        if len(args) > 2:
+            i["lift"] = args[2]
+        if len(args) > 3:
+            i["ej"] = args[3]
+        if not i.get("kg") or not i.get("lift"):
+            raise SystemExit("Falta KG y LEVANTAMIENTO (sentadilla, pesoMuerto, press, banca)")
+        p["intento"] = i
+        texto = f"Intento de {i['lift']} {i['kg']:g} kg el {i['fecha']}" + (f" ({i['ej']})" if i.get("ej") else "")
+    apuntar(p, texto)
+    actualizar("atletas", f"user_id=eq.{uid}", {"perfil": p})
+    print("Guardado:", texto)
+
+
 def ausencia(args):
     uid = usuario()
     p = perfil_de(uid)
@@ -352,6 +386,8 @@ if __name__ == "__main__":
         bitacora(sys.argv[2:])
     elif len(sys.argv) >= 2 and sys.argv[1] == "rm":
         rm(sys.argv[2:])
+    elif len(sys.argv) >= 2 and sys.argv[1] == "intento":
+        intento(sys.argv[2:])
     elif len(sys.argv) >= 2 and sys.argv[1] == "ausencia":
         ausencia(sys.argv[2:])
     else:

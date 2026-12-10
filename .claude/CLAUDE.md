@@ -18,6 +18,10 @@ Qué puedes hacer (pide confirmación antes de guardar nada):
   Si dice que está malo: `enfermo` desde el primer día malo (pregunta hasta cuándo). En `datos` tienes `sintomas`
   (detector de síntomas con Oura: 0 nada · 1 leves · 2 claras) y `vuelta_enfermo`: tras estar malo la web hace sola
   la vuelta gradual (tantos días como estuvo malo, de 3 a 7); no recuperes sesiones perdidas.
+- **Día de intento de máximo** (p. ej. probar un récord de peso muerto): `python sync/revision.py intento FECHA KG LEVANTAMIENTO "EJERCICIO"`
+  (`intento FECHA` solo cambia el día; `intento del` lo quita). La web pone ese día la sesión 🎯, usa la barra del intento las
+  4 semanas antes y quita ese levantamiento de las demás sesiones en los 6 días antes y después. El atleta también puede
+  cambiar el día en Progreso.
 - **Reordenar una semana o dejar una nota**: escribe un JSON como el de la cabecera de `sync/revision.py` y
   `python sync/revision.py guardar /tmp/nota.json` (`semana_siguiente.dias` solo con ids válidos).
 - **Actualizar su contexto** (nuevo reto, cambio de lesión…): `python sync/revision.py contexto_guardar /tmp/contexto.md`

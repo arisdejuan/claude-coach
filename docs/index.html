@@ -316,10 +316,10 @@ function bloqueDe(Lu){
   return {k:b, nombre:B[b][0], sem, ...res};
 }
 /* ---------- viajes, vacaciones y días fuera (perfil.ausencias) ---------- */
-const AUS={ gym:["🧳","Viaje con gimnasio"], nada:["🏨","Viaje sin gimnasio"], vacas:["🏖","Vacaciones / descanso"], esqui:["⛷","Esquí"], enfermo:["🤒","Enfermo"] };
+const AUS={ sinbici:["🏝","Sin bici · gimnasio completo"], gym:["🧳","Viaje con gimnasio"], nada:["🏨","Viaje sin gimnasio"], vacas:["🏖","Vacaciones / descanso"], esqui:["⛷","Esquí"], enfermo:["🤒","Enfermo"] };
 const ausenciaDe = f => (A.ausencias||[]).find(x=>x.desde<=f && f<=x.hasta) || null;
 const enfermoSemana = L => [0,1,2,3,4,5,6].some(d=>(ausenciaDe(iso(masDias(L,d)))||{}).tipo==="enfermo");
-function semanaFuera(L){ let n=0; for(let d=0;d<7;d++) if(ausenciaDe(iso(masDias(L,d)))) n++; return n>=3; }
+function semanaFuera(L){ let n=0; for(let d=0;d<7;d++){ const a=ausenciaDe(iso(masDias(L,d))); if(a && a.tipo!=="sinbici") n++; } return n>=3; }
 function sesAus(tipo, s){
   const z=A.zonasFC||[125,155,170,185];
   if(tipo==="cardio") return s.int==="alta"
@@ -342,6 +342,21 @@ function sesAus(tipo, s){
     obj:"Disfrutar cuidando el tobillo: llega a la primera bajada con tobillo y cadera calientes.",
     texto:"Antes: 10' de movilidad de tobillo y cadera + 10 sentadillas. Para cuando notes las piernas sin control: ahí llegan las caídas."};
 }
+// «Sin bici · gimnasio completo»: la fuerza sigue igual y cada sesión de bici pasa a máquina con la MISMA estructura
+// (series, duraciones y recuperaciones), guiada por pulso y sensaciones en vez de vatios. Las largas se acortan.
+function aMaquina(s){
+  const t=clone(s), cap=s.id==="larga"?90:s.comodin?75:s.dur;
+  const dur=()=>t.pasos.reduce((a,p)=>a+p.reps*p.min+(p.rec?(p.reps-1)*p.rec:0),0);
+  const flex=t.pasos.filter(p=>p.reps===1 && p.z<=2), fijo=dur()-flex.reduce((a,p)=>a+p.min,0);
+  if(dur()>cap && flex.length){ const k=Math.max(0,cap-fijo)/flex.reduce((a,p)=>a+p.min,0); flex.forEach(p=>{ p.min=Math.max(5,Math.round(p.min*k/5)*5); }); }
+  const dura=s.int==="alta", larga=s.id==="larga";
+  return {...t, tipo:"activo", maq:true, ico:"🔥", dur:Math.round(dur()),
+    titulo:/^Rodillo/.test(s.titulo) ? s.titulo.replace(/^Rodillo/,"Máquina") : s.titulo+" en máquina",
+    sub:(dura?"Air bike o spinning":larga?"Cambia de máquina cada 20-30'":"Spinning, elíptica o remo")+" · "+s.sub.replace(/Calle si el tiempo deja · /,""),
+    nota: dura ? "Mejor air bike o bici de spinning; si no hay, remo o SkiErg. Sin vatios: mandan el pulso y las sensaciones (RPE). Nada de correr: sin impacto para el tobillo."
+      : larga ? "Spinning, elíptica, remo y cinta caminando en cuesta suave, cambiando cada 20-30'. Si hoy haces 1 h 30 o más de surf, cuenta como este fondo. Practica la comida: 60 g de hidratos por hora."
+      : "También vale surf o una caminata larga a buen ritmo. Nada de correr: sin impacto para el tobillo." };
+}
 // Cambia las sesiones de un día fuera por otras que se puedan hacer (y no manda bici a Garmin)
 function adaptarAus(lista, au){
   if(!au) return lista;
@@ -349,6 +364,7 @@ function adaptarAus(lista, au){
   const t=au.tipo;
   if(t==="vacas"||t==="enfermo"||t==="esqui") return [marca({...sesAus(t), id:"aus-"+t})];
   if(t==="gym") return lista.map(s=> s.tipo==="bici" ? marca({...sesAus("cardio",s), id:s.id}) : marca(s));
+  if(t==="sinbici") return lista.map(s=> s.tipo==="bici" ? marca(aMaquina(s)) : marca(s));
   if(t==="nada"){ const dura=lista.some(s=>s.tipo==="fuerza"||s.int==="alta");
     return dura ? [marca({...sesAus("hotel"), id:"aus-hotel"})] : lista.length ? [marca({...sesAus("movil"), id:"aus-movil"})] : []; }
   return lista;
@@ -797,7 +813,7 @@ function ajustar(s, sem, f){
     if(sem.nivel===1) t.cambios.push("Una serie menos y −5 % de peso en los ejercicios principales");
     if(sem.extra) t.cambios.push("+2,5 % de peso en los principales");
   }
-  if(s.tipo==="bici"){
+  if(s.tipo==="bici" || s.maq){
     if(sem.vuelta && sem.nivel===1 && s.int==="alta"){
       t.titulo+=" → Z2"; t.dur=Math.min(s.dur,75);
       t.pasos=[{n:"Rodaje Z2", reps:1, min:t.dur, lo:Math.round(A.ftp*.56), hi:Math.round(A.ftp*.72), z:2}];
@@ -820,6 +836,7 @@ function ajustar(s, sem, f){
       if(sem.extra && series) t.cambios.push("+2 % de vatios en las series");
       t.dur=Math.round(t.pasos.reduce((a,p)=>a+p.reps*p.min+(p.rec?(p.reps-1)*p.rec:0),0));
     }
+    if(s.maq) t.cambios=t.cambios.map(c=>c.replace(" y −3 % de vatios"," y un punto más suave").replace("+2 % de vatios en las series","Series un punto más fuertes").replace("Hoy solo rodaje suave","Hoy solo máquina suave"));
   }
   return t;
 }
@@ -1053,7 +1070,7 @@ function tarjetaSesion(ses,f,r,primeraBici,act){
     <div style="text-align:right">${ses.dur?`<b>${ses.dur}'</b><br>`:""}<span class="pill ${ses.int}">${ses.int}</span></div></div>
     ${ses.obj?`<div class="obj">🎯 <b>Objetivo:</b> ${ses.obj}</div>`:""}
     ${ses.tipo==="bici"&&act?vsBici(ses,act):ses.tipo==="fuerza"?vsFuerza(ses,r,f):""}
-    <div style="margin-top:10px">${ses.tipo==="fuerza"?vFuerza(ses,r):ses.tipo==="bici"?vBici(ses,f,!primeraBici):`<p>${ses.texto}</p>`}</div>
+    <div style="margin-top:10px">${ses.tipo==="fuerza"?vFuerza(ses,r):ses.tipo==="bici"?vBici(ses,f,!primeraBici):ses.maq?vMaq(ses):`<p>${ses.texto}</p>`}</div>
     ${ses.nota?`<p class="muted small">${ses.opcional?"💡":"🍌"} ${ses.nota}</p>`:""}
   </div>`;
 }
@@ -1077,7 +1094,7 @@ function vHoy(){
   <h2>${i===HOY?"Hoy":DIAS[i]} · ${fecha(i).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}</h2>
   <div class="banner ${cls}"><b>${txt}</b><span class="muted">${sem.motivos.map(esc).join(" · ")}</span>
     ${cambios.length?`<div style="margin-top:6px">${cambios.map(x=>"↳ "+x).join("<br>")}</div>`:""}</div>
-  ${ausenciaDe(f)?`<div class="card aus">${AUS[ausenciaDe(f).tipo][0]} <b>${AUS[ausenciaDe(f).tipo][1]}</b>${ausenciaDe(f).nota?" · "+esc(ausenciaDe(f).nota):""}<div class="muted small">Hoy el plan está adaptado. Cámbialo en Semana → Viajes y vacaciones.</div>
+  ${ausenciaDe(f)?`<div class="card aus">${AUS[ausenciaDe(f).tipo][0]} <b>${AUS[ausenciaDe(f).tipo][1]}</b>${ausenciaDe(f).nota?" · "+esc(ausenciaDe(f).nota):""}<div class="muted small">${ausenciaDe(f).tipo==="sinbici"?"Fuerza normal y la bici pasa a máquina con el mismo objetivo. El surf y las caminatas suman como fondo suave: si un día haces 2 h de surf, sáltate la Z2 opcional. ":"Hoy el plan está adaptado. "}Cámbialo en Semana → Viajes y vacaciones.</div>
     ${i===HOY&&ausenciaDe(f).tipo==="enfermo"?`<div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-malo="sigo">🤒 Mañana sigo malo</button><button class="btn ghost small" data-malo="bien">💪 Ya estoy bien</button></div>
       <div class="muted small" style="margin-top:6px">Termina ${ausenciaDe(f).hasta===f?"hoy":"el "+new Date(ausenciaDe(f).hasta+"T00:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}. Al volver: ${vueltaTexto(ausenciaDe(f))}.</div>`:""}</div>`:""}
   ${i===HOY&&!ausenciaDe(f)&&sem.sint&&sem.sint.nivel&&!r.sintOk?`<div class="card malo"><b>🤒 ¿Estás malo?</b><div class="small" style="margin-top:4px">Tus datos de Oura de las últimas noches se salen de lo normal en ti (${sem.sint.senales.map(esc).join(", ")}). Si te encuentras mal, márcalo: no entrenas, no se manda nada a Garmin y la vuelta será poco a poco.</div>
@@ -1146,6 +1163,19 @@ function vBici(s,f,sinBoton){
     + (sinBoton?"":`<button class="btn ghost" style="margin-top:10px" data-garmin="1">⌚ Enviar a Garmin</button>`)
     + (estado?`<p class="muted small" style="margin:6px 0 0;text-align:center">${estado}</p>`:"");
 }
+function maqZona(zn){
+  const z=A.zonasFC||[125,155,170,185];
+  return {1:["RPE 2",`pulso &lt;${z[0]}`], 2:["RPE 3-4",`pulso ${z[0]}-${z[1]-5}`], 3:["RPE 5-6",`pulso ${z[1]-5}-${z[1]+7}`],
+    4:["RPE 7-8",`pulso ${z[1]+3}-${z[2]-2}`], 5:["RPE 9",`pulso ${z[2]-2}+`]}[zn]||["",""];
+}
+function vMaq(s){
+  return s.pasos.map(p=>{ const [rpe,fc]=maqZona(p.z);
+    return `<div class="step"><div class="zbar" style="background:${ZCOL[p.z]}"></div>
+    <div><b>${p.reps>1?p.reps+" × "+durTxt(p.min):durTxt(p.min)} ${p.n}</b>
+      <div class="muted small">${ZNOM[p.z]}${p.rec?` · recupera ${durTxt(p.rec)} muy suave`:""}</div></div>
+    <div class="w"><b>${rpe}</b><div class="muted small">${fc}</div></div></div>`; }).join("")
+    + (s.pasos.some(p=>p.z===5&&p.min<1)?`<p class="muted small" style="margin:8px 0 0">Las de 30": a tope sostenible, iguales de la primera a la última. El pulso tarda en subir: guíate por las sensaciones.</p>`:"");
+}
 const mismoDia = l => l.some(x=>x.tipo==="fuerza"&&x.int!=="baja") && l.some(x=>x.tipo==="bici"&&x.int==="alta");
 /* ---------- Tu Crasher: el muñeco de la semana ----------
    Cambia con cómo estás hoy (enfermo, de viaje, semáforo, semana de descarga, récord…) y sube de nivel con tu progreso:
@@ -1183,7 +1213,7 @@ function crProgreso(){
   });
   let plan=0, hechas=0; const ini=PROPIO()?(A.plan.inicio||""):(A.bloques[0][1]);
   if(!PROPIO()) for(let k=1;k<=28;k++){ const D=masDias(HOYD,-k), f=iso(D); if(f<ini) break;
-    sesionesFecha(D).filter(x=>x.tipo==="bici"&&!x.opcional).forEach(x=>{ plan++; if(hechaSes(f,x)) hechas++; }); }
+    sesionesFecha(D).filter(x=>(x.tipo==="bici"||x.maq)&&!x.opcional).forEach(x=>{ plan++; if(hechaSes(f,x)) hechas++; }); }
   const fz=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null, bc=plan?hechas/plan:null;
   const partes=[fz,bc].filter(x=>x!=null), xp=partes.length?partes.reduce((a,b)=>a+b,0)/partes.length:0;
   const nv=Math.min(5, 1+CR_UMB.slice(1,5).filter(u=>xp>=u).length);
@@ -1195,7 +1225,7 @@ function crFisico(P){
   const ini=PROPIO()?(A.plan.inicio||""):(A.bloques[0][1]), cl=x=>Math.max(0,Math.min(1,x)); let w=0, wh=0, plan=0, hechas=0;
   for(let k=1;k<=10;k++){ const D=masDias(HOYD,-k), f=iso(D); if(f<ini) break; if(vueltaEnfermo(f)) continue;   // la vuelta tras estar malo no cuenta
     const peso=k<=3?1.6:k<=7?1:.6;
-    sesionesFecha(D).filter(x=>!x.opcional&&!x.comodin&&(x.tipo==="fuerza"||x.tipo==="bici"))
+    sesionesFecha(D).filter(x=>!x.opcional&&!x.comodin&&(x.tipo==="fuerza"||x.tipo==="bici"||x.maq))
       .forEach(x=>{ plan++; w+=peso; if(hechaSes(f,x)){ hechas++; wh+=peso; } }); }
   const r=w?(wh+1.2)/(w+1.5):null;   // con pocas sesiones, la cuenta parte de un 80 % (no castiga un solo fallo)
   return { m:P.fz!=null?cl(.12+.88*P.fz):(P.nv-1)/4, g:r==null?.2:cl((.9-r)/.6), p:P.bc!=null?cl(.15+.85*P.bc):.5, r, plan, hechas };
@@ -1204,7 +1234,7 @@ function crEstado(P,F){
   const f=iso(HOYD), au=ausenciaDe(f), st=sintomas(HOYD), sem=semaforo(HOY);
   if((au&&au.tipo==="enfermo") || (st&&st.nivel===2)) return "hospital";
   if(vueltaEnfermo(f) || (st&&st.nivel===1)) return "convaleciente";
-  if(au) return au.tipo==="vacas"?"vacas" : au.tipo==="esqui"?"esqui" : "viaje";
+  if(au && au.tipo!=="sinbici") return au.tipo==="vacas"?"vacas" : au.tipo==="esqui"?"esqui" : "viaje";
   if(sem.nivel>=2) return "agotado";
   if(P.mejoras.some(m=>m.record)) return "record";
   if(F.r!=null && F.plan>=3 && F.r<.5) return "tripa";
@@ -1822,7 +1852,7 @@ function prevision(key, act, obj, ficha, nombre, enFecha){
   let v=act, llega=act>=obj?iso(HOYD):null, enReto=null, enF=null;
   for(let d=1; d<=730 && (!llega || (reto && enReto==null) || (enFecha && enF==null)); d++){
     const f=iso(masDias(HOYD,d));
-    if(!ausenciaDe(f)) v*=1+(v<ficha?RECUPERAR:RITMO)[faseFuerza(f)][tipo]*factor/100/30.4;
+    if(!ausenciaDe(f) || ausenciaDe(f).tipo==="sinbici") v*=1+(v<ficha?RECUPERAR:RITMO)[faseFuerza(f)][tipo]*factor/100/30.4;
     if(!llega && v>=obj) llega=f;
     if(f===reto) enReto=v;
     if(f===enFecha) enF=v;
@@ -2012,6 +2042,7 @@ function vParte(){
 function hechaSes(f,x){
   const ac=actDia(f), r=REG[f]||{};
   if(x.tipo==="bici") return ac.some(esBici);
+  if(x.maq) return !!(r.feedback && !Object.values(r.sets||{}).some(Boolean)) || ac.some(a=>!/weight|crossfit/i.test(a.tipo||"") && !(x.int==="alta" && /walk|hike/i.test(a.tipo||"")));
   if(x.tipo==="fuerza") return !!(r.feedback||Object.values(r.sets||{}).some(Boolean)||ac.some(a=>/weight|workout|crossfit/i.test(a.tipo||"")));
   return !!(r.feedback||ac.length);
 }

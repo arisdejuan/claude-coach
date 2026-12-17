@@ -8,7 +8,7 @@ Variables: SUPABASE_URL, SUPABASE_SERVICE_KEY, COACH_EMAIL
   python sync/revision.py contexto           → imprime el contexto del atleta (lesiones, objetivos, preferencias…)
   python sync/revision.py contexto_guardar archivo.md → reemplaza ese contexto (solo si el atleta lo pide)
   python sync/revision.py ausencia list
-  python sync/revision.py ausencia add DESDE HASTA TIPO "nota"   (TIPO: gym, nada, vacas, esqui, enfermo)
+  python sync/revision.py ausencia add DESDE HASTA TIPO "nota"   (TIPO: sinbici, gym, nada, vacas, esqui, enfermo)
   python sync/revision.py ausencia del DESDE
   python sync/revision.py rm NOMBRE KG [OBJETIVO]  → guarda un máximo (1RM) y su objetivo (p. ej. rm banca 115 120)
   python sync/revision.py intento FECHA [KG] [LEVANTAMIENTO] [EJERCICIO] → día de intento de máximo (p. ej. intento 2027-02-01 200 pesoMuerto "Peso muerto")
@@ -45,7 +45,7 @@ import sys
 from comun import actualizar, ahora, comprobar_entorno, guardar, leer, usuario_por_email
 
 IDS = {"fa", "fb", "s1", "s2", "z2", "pil", "larga", "com"}
-TIPOS_AUS = {"gym": "Viaje con gimnasio", "nada": "Viaje sin gimnasio", "vacas": "Vacaciones / descanso",
+TIPOS_AUS = {"sinbici": "Sin bici · gimnasio completo", "gym": "Viaje con gimnasio", "nada": "Viaje sin gimnasio", "vacas": "Vacaciones / descanso",
              "esqui": "Esquí", "enfermo": "Enfermo"}
 
 
@@ -157,7 +157,9 @@ def datos():
                 "frente a vatios entre 1.ª y 2.ª mitad; <5 % buena base) y con_pulso. "
                 "semana_actual_dias = lo que hay previsto cada día de esta semana (lunes → domingo). atleta.perfil.contexto = quién es y sus lesiones/objetivos (léelo SIEMPRE). "
                 "atleta.perfil.ausencias = viajes/vacaciones [{tipo,desde,hasta,nota}]: esos días la web ya adapta las sesiones "
-                "y una semana con 3+ días fuera cuenta como descarga (el ciclo 3+1 se reinicia). "
+                "y una semana con 3+ días fuera cuenta como descarga (el ciclo 3+1 se reinicia). Excepción: tipo sinbici (sin bici pero con "
+                "gimnasio completo) = entreno normal: fuerza igual y cada sesión de bici pasa a máquina con la misma estructura "
+                "(por pulso y RPE); no cuenta como semana fuera ni para la descarga. "
                 "atleta.perfil.intento = día de intento de máximo {fecha, lift, kg, ej}: ese día la web pone la sesión 🎯 en lugar de la "
                 "fuerza (no lo verás en semana_actual_dias); las 4 semanas antes ese levantamiento va con la barra del intento y en los 6 días "
                 "antes y después sale de las demás sesiones. Cuida esa semana: el día antes descanso o rodaje suave, nada de series duras "

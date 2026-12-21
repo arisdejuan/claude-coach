@@ -2,6 +2,9 @@
 
 Sistema de entrenamiento conjunto de **fuerza + bici** que se adapta a cómo llegas cada día.
 
+> **¿Quieres montar el tuyo?** Abre este repositorio con tu Claude (Claude Code) y dile:
+> «Lee `MONTA_EL_TUYO.md` y ayúdame a montar mi propio sistema». Te entrevistará y lo montará contigo, con tus cuentas.
+
 - **Dashboard web** (móvil/iPad): semana, sesión del día con pesos, series de aproximación,
   feedback (peso real, RPE) y un semáforo que reajusta la sesión.
 - **Aprende**: el peso de la próxima sesión sale de lo que hiciste y del RPE que apuntaste.
